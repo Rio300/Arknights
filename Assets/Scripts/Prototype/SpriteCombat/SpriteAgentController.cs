@@ -16,6 +16,10 @@ namespace Prototype.SpriteCombat
         // Seconds from attack trigger to the frame damage is applied.
         [SerializeField] float attackHitDelay = 0.35f;
 
+        [Header("Facing")]
+        [Tooltip("스프라이트 원본이 오른쪽을 향할 때 true, 왼쪽을 향할 때 false")]
+        [SerializeField] bool spriteDefaultFacingRight = true;
+
         Animator anim;
         bool     isAttacking;
 
@@ -55,9 +59,22 @@ namespace Prototype.SpriteCombat
             return nearest;
         }
 
+        void FaceTarget(Vector3 targetPos)
+        {
+            float dir = targetPos.x - transform.position.x;
+            if (Mathf.Abs(dir) < 0.01f) return;
+
+            bool shouldFaceRight = dir > 0f;
+            float sign = (shouldFaceRight == spriteDefaultFacingRight) ? 1f : -1f;
+            Vector3 s = transform.localScale;
+            s.x = sign;
+            transform.localScale = s;
+        }
+
         IEnumerator AttackRoutine(SpriteEnemyController target)
         {
             isAttacking = true;
+            FaceTarget(target.transform.position);
             if (anim) anim.SetTrigger(AttackTrigger);
             Debug.Log($"[Seoha] Attack → {target.name}  (Active enemies: {SpriteEnemyController.Active.Count})");
 

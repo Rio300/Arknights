@@ -33,6 +33,74 @@ namespace Prototype.SpriteCombat.Editor
         const string SeohaPrefabPath = "Assets/Prefabs/Prototype/SeohaDummy.prefab";
         const string IrinPrefabPath  = "Assets/Prefabs/Prototype/IrinDummy.prefab";
         const string SoaPrefabPath   = "Assets/Prefabs/Prototype/SoaDummy.prefab";
+        const string BgPath          = "Assets/Art/Backgrounds/Chapter01/chapter01_small_school_defense_bg.png";
+
+        const float CamOrthoSize = 5.5f;
+        const float CamAspect    = 16f / 9f;
+        // Camera center Y = -0.7  (midpoint of lower -2.2 and upper 0.8 corridors)
+        static readonly Vector3 CamCenter = new Vector3(0f, -0.7f, 0f);
+
+        // ── Background helpers ──────────────────────────────────────────────
+
+        [MenuItem("BWN/Prototype/Apply Background")]
+        static void ApplyBackgroundMenu()
+        {
+            var bgGo = GameObject.Find("Background");
+            if (bgGo == null)
+            {
+                Debug.LogError("[BWN] 'Background' 오브젝트가 씬에 없습니다. Setup A-7 Map을 먼저 실행하세요.");
+                return;
+            }
+            if (ApplyBgSprite(bgGo))
+            {
+                EditorSceneManager.MarkSceneDirty(bgGo.scene);
+                EditorSceneManager.SaveOpenScenes();
+            }
+        }
+
+        // Returns true on success.  bgGo must already have a SpriteRenderer.
+        static bool ApplyBgSprite(GameObject bgGo)
+        {
+            var importer = AssetImporter.GetAtPath(BgPath) as TextureImporter;
+            if (importer == null)
+            {
+                Debug.LogError("[BWN] Background PNG 없음: " + BgPath);
+                return false;
+            }
+
+            importer.textureType      = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.mipmapEnabled    = false;
+            importer.filterMode       = FilterMode.Bilinear;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.SaveAndReimport();
+
+            var bgSprite = AssetDatabase.LoadAssetAtPath<Sprite>(BgPath);
+            if (bgSprite == null)
+            {
+                Debug.LogError("[BWN] Sprite 로드 실패: " + BgPath);
+                return false;
+            }
+
+            var sr = bgGo.GetComponent<SpriteRenderer>();
+            if (sr == null) sr = bgGo.AddComponent<SpriteRenderer>();
+            sr.sprite       = bgSprite;
+            sr.color        = Color.white;
+            sr.sortingOrder = -10;
+
+            // Scale to fill camera view (cover, not fit — prevents black bars)
+            float camH  = CamOrthoSize * 2f;
+            float camW  = camH * CamAspect;
+            float sprW  = bgSprite.rect.width  / bgSprite.pixelsPerUnit;
+            float sprH  = bgSprite.rect.height / bgSprite.pixelsPerUnit;
+            float scale = Mathf.Max(camW / sprW, camH / sprH);
+            bgGo.transform.localScale = new Vector3(scale, scale, 1f);
+            bgGo.transform.position   = CamCenter;
+
+            Debug.Log($"[BWN] Background 적용 완료\n  {bgSprite.rect.width}×{bgSprite.rect.height}px" +
+                      $"  →  {sprW * scale:F2}×{sprH * scale:F2} wu  (scale {scale:F4})");
+            return true;
+        }
 
         // ── A-7 map constants ───────────────────────────────────────────────
         //  Camera orthographic size 5.5, aspect 16:9 → visible x ≈ [-9.78, 9.78]
@@ -93,9 +161,10 @@ namespace Prototype.SpriteCombat.Editor
             camGo.AddComponent<AudioListener>();
 
             // ── Background ───────────────────────────────────────────────
-            // 25 × 14 world units — slightly larger than the 19.6 × 11 visible area
-            MakeSprite("Background", sq, new Color(0.10f, 0.11f, 0.16f), -10,
-                new Vector3(0f, -0.7f, 0f), WS2(25f, 14f));
+            var bgGo = MakeSprite("Background", sq, new Color(0.10f, 0.11f, 0.16f), -10,
+                CamCenter, WS2(25f, 14f));
+            // Replace placeholder with real PNG if available.
+            ApplyBgSprite(bgGo);
 
             // ── Floor strips ─────────────────────────────────────────────
             MakeSprite("Floor_Lower", sq, new Color(0.22f, 0.26f, 0.32f), -5,
