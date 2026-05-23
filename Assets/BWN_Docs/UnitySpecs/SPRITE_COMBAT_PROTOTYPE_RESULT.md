@@ -1,6 +1,6 @@
 # Sprite Combat Prototype — 구현 결과 요약
 
-Last updated: 2026-05-24 (세션 4)
+Last updated: 2026-05-24 (세션 5)
 
 ---
 
@@ -17,14 +17,15 @@ Last updated: 2026-05-24 (세션 4)
 | `WaypointPath.cs` | 순서형 Transform 웨이포인트 경로 (Gizmo: 녹색→주황→빨간) |
 | `DeploymentSlot.cs` | 배치 슬롯 클릭 감지, 점유/비점유 색 전환, 다이아몬드 Gizmo |
 | `SpriteEnemyController.cs` | WaypointPath 순서 이동, localScale.x 방향 전환, HP 라벨, Active 정적 리스트 |
-| `SpriteAgentController.cs` | 적 탐지(Active 리스트), 코루틴 공격, 서치레인지 Gizmo |
+| `SpriteAgentController.cs` | 적 탐지(Active 리스트), 코루틴 공격, 공격 시 적 방향으로 스프라이트 플립, 서치레인지 Gizmo |
 | `SpriteCombatPrototypeController.cs` | 웨이브 스폰, 클릭 배치/제거, 기지 HP, OnGUI HUD |
 
 ### 에디터 툴 (BWN 커스텀 메뉴 — Editor 전용, 빌드 미포함)
 
 | 메뉴 | 역할 |
 |---|---|
-| `BWN/Prototype/Setup A-7 Map` | 씬 원클릭 재빌드 — 슬롯 A=Seoha, B=Irin, C=Soa, D=Seoha |
+| `BWN/Prototype/Setup A-7 Map` | 씬 원클릭 재빌드 — 슬롯 A=Seoha, B=Irin, C=Soa, D=Seoha. 배경 PNG 자동 적용 |
+| `BWN/Prototype/Apply Background` | 현재 씬의 Background 오브젝트에 배경 PNG를 즉시 적용 (cover 스케일) |
 | `BWN/Prototype/Remove White Bg - Seoha/Irin/Soa/ChairFigure` | 흰 배경 제거 → `Transparent/` 저장 |
 | `BWN/Prototype/Setup Character - Seoha/Irin/Soa` | 5종 슬라이싱 + 클립 + AnimatorController + 프리팹 와이어링 |
 | `BWN/Prototype/Setup Enemy - ChairFigure` | 적 스프라이트 동일 파이프라인 |
@@ -103,6 +104,22 @@ UISprite PPU에 의존하지 않고 월드유닛 기준으로 정확히 계산�
 #### 적 Hit 반응
 - `SpriteEnemyController`: `health.OnDamaged` 구독 → 살아있을 때 `Hit` trigger 발동
 
+#### 에이전트 방향 전환 (세션 5)
+- `SpriteAgentController.FaceTarget()` — 공격 시작 시 타겟 x 좌표와 자신 x 좌표를 비교하여 `localScale.x`를 `+1 / -1`로 플립
+- 인스펙터 필드 `Sprite Default Facing Right` (bool) — 원본 스프라이트가 오른쪽을 향하면 true(기본값), 왼쪽이면 false
+- 적이 통과해서 위치가 바뀌어도 공격마다 자동 갱신
+
+### 배경 (세션 5)
+
+| 항목 | 값 |
+|---|---|
+| 파일 | `Assets/Art/Backgrounds/Chapter01/chapter01_small_school_defense_bg.png` |
+| 적용 방식 | Sprite (Single), PPU 자동, cover 스케일로 카메라 뷰(19.56 × 11 wu) 채움 |
+| 정렬 레이어 | sortingOrder **-10** (Floor -5, 캐릭터 0/1 위) |
+| 위치 | 카메라 중앙 (0, -0.7, 0) |
+
+`Setup A-7 Map` 실행 시 PNG가 있으면 자동 적용. 별도 적용 시 `BWN/Prototype/Apply Background`.
+
 ### 전투 수치
 
 ```
@@ -158,10 +175,10 @@ EnemyDummy는 계속 빨간 플레이스홀더로 유지. 시트 생성 후 별�
 
 ## 다음 우선순위
 
-1. **Play 모드 검증** — Seoha/Irin/Soa 배치, ChairFigure 적 스프라이트, 공격/Hit 애니 육안 확인
-2. **클립 FPS 튜닝** — `BWN/Prototype/Rebuild Clip`으로 Idle 속도 등 캐릭터별 조정
-3. **OrthoSize 확정** — 실제 스프라이트 적용 후 5.5 유지 여부 재검토
-4. **경로/슬롯/레인지 시각화 개선** — 모바일 가독성
+1. **Unity MCP 연결 후 배경 적용 확인** — `BWN/Prototype/Apply Background` 실행, 씬에서 배경 육안 확인
+2. **Play 모드 검증** — Seoha/Irin/Soa 배치, 공격 시 방향 전환, ChairFigure Hit 애니 확인
+3. **클립 FPS 튜닝** — `BWN/Prototype/Rebuild Clip`으로 Idle 속도 등 캐릭터별 조정
+4. **OrthoSize 확정** — 배경 + 스프라이트 동시 확인 후 5.5 유지 여부 재검토
 5. **적 공격 기능** — 현재 적은 이동 + Hit 반응만 있음, 직접 공격 추가 여부 검토
 
 ---
@@ -169,6 +186,7 @@ EnemyDummy는 계속 빨간 플레이스홀더로 유지. 시트 생성 후 별�
 ## 리소스 경로
 
 ```
+Assets/Art/Backgrounds/Chapter01/chapter01_small_school_defense_bg.png  ← 게임 배경 (chapter 01)
 Assets/Art/Characters/Seoha/SpritePrototype/              ← 원본 흰배경 시트
 Assets/Art/Characters/Seoha/SpritePrototype/Transparent/  ← 배경 제거 PNG + 클립 + SeohaAnimator
 Assets/Art/Characters/Irin/                               ← Irin 원본
