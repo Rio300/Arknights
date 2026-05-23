@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b83aadec0bf80e54b8566849af3cbde4, type: 3}
+  m_Name: "Skill_16_\uBCF5\uC218 \uC0AC\uACA9"
+  m_EditorClassIdentifier: Assembly-CSharp::SkillData
+  index: 16
+  skillName: "\uBCF5\uC218 \uC0AC\uACA9"
+  tags:
+  - "\uC804\uC5F4"
+  - "\uBB3C\uB9AC"
+  - "\uAD11\uC5ED"
+  targetType: 2
+  damageType: 0
+  targetDesc: "\uC804\uC5F4 \uC801 \uC804\uCCB4"
+  effectDesc: "ATK 130% \uBB3C\uB9AC \uD53C\uD574"
+  lore: 
+  effectSprite: {fileID: 0}
+  damageMult: 1.3
+  healMult: 1
+  maxTargets: 0
+  isSoaMultiHit: 0
+  ignoreDefense: 0

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5afac69ab8f34c848a2979fdd34a99ec, type: 3}
+  m_Name: "Enemy_102_\uAC80\uC740 \uBE44\uC758 \uC794\uC0C1"
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyData
+  index: 102
+  no: E02
+  enemyName: "\uAC80\uC740 \uBE44\uC758 \uC794\uC0C1"
+  role: "\uC794\uD5A5\uCCB4"
+  desc: "\uAC80\uC740 \uBE57\uBB3C \uC18D\uC5D0\uC11C \uC19F\uC544\uB098\uB294 \uBE60\uB978
+    \uC794\uC0C1. \uC804\uC5F4\uC744 \uD754\uB4E4\uAE30 \uC704\uD574 \uB2EC\uB824\uB4E0\uB2E4."
+  portrait: {fileID: 21300000, guid: 89d0059c066499649bc89e3f834be87e, type: 3}
+  enragedPortrait: {fileID: 0}
+  str: 2
+  intelligence: 0
+  defense: 0
+  resistance: 1
+  vitality: 1
+  range: 1
+  speed: 1
+  skill0: -1
+  isLDEnemy: 0

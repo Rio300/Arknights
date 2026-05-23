@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5afac69ab8f34c848a2979fdd34a99ec, type: 3}
+  m_Name: "Enemy_104_\uAC00\uD574\uC790 \uD615\uC0C1 (\uAD11\uD3ED\uD654)"
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyData
+  index: 104
+  no: E03-R
+  enemyName: "\uAC00\uD574\uC790 \uD615\uC0C1 (\uAD11\uD3ED\uD654)"
+  role: "\uC794\uD5A5\uCCB4"
+  desc: "\uC5B5\uC555 \uBC18\uC751\uC774 \uC804\uBA74\uC73C\uB85C \uC62C\uB77C\uC628
+    \uCD5C\uC0C1\uC704 \uC794\uD5A5\uCCB4. \uC11C\uD558\uC758 \uC811\uCD09 \uB3D9\uC870
+    \uC774\uD6C4 2\uCC28 \uAD11\uD3ED\uD654 \uC0C1\uD0DC\uB2E4."
+  portrait: {fileID: 21300000, guid: c7aec526581952e4688c499c92b2abc5, type: 3}
+  enragedPortrait: {fileID: 21300000, guid: b47daa32977cff340b493dafc2afbf54, type: 3}
+  str: 2
+  intelligence: 1
+  defense: 2
+  resistance: 2
+  vitality: 2
+  range: 1
+  speed: 1
+  skill0: -1
+  isLDEnemy: 0

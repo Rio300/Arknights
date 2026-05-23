@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b83aadec0bf80e54b8566849af3cbde4, type: 3}
+  m_Name: "Skill_28_\uCD1D\uB825 \uBA85\uB839"
+  m_EditorClassIdentifier: Assembly-CSharp::SkillData
+  index: 28
+  skillName: "\uCD1D\uB825 \uBA85\uB839"
+  tags:
+  - "\uBC84\uD504"
+  - "\uACF5\uACA9 \uAC15\uD654"
+  - "\uC544\uAD70 \uC804\uCCB4"
+  - "\uAD81\uADF9"
+  targetType: 3
+  damageType: 5
+  targetDesc: "\uC0DD\uC874 \uBAA8\uB4E0 \uC544\uAD70"
+  effectDesc: "\uACE0\uBC30\uC728 ATK UP \uBD80\uC5EC"
+  lore: 
+  effectSprite: {fileID: 0}
+  damageMult: 1
+  healMult: 1
+  maxTargets: 0
+  isSoaMultiHit: 0
+  ignoreDefense: 0

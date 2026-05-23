@@ -1,0 +1,33 @@
+# Unity generated
+Library/
+Temp/
+Obj/
+Build/
+Builds/
+Logs/
+UserSettings/
+MemoryCaptures/
+
+# Unity auto-generated solution/project files
+*.csproj
+*.sln
+*.slnx
+*.unityproj
+
+# VS / Rider
+.vs/
+.vscode/
+*.suo
+*.user
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Node (if any)
+node_modules/
+
+# Claude Code
+.claude/
+.mcp.json
+UNITY_HANDOFF.md

@@ -1,0 +1,92 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3677d91c2af3e1e44a33c2d55ada787f, type: 3}
+  m_Name: "Agent_01_\uC11C\uD558"
+  m_EditorClassIdentifier: Assembly-CSharp::AgentData
+  index: 1
+  no: 07
+  agentName: "\uC11C\uD558"
+  hanja: "\u745E\u6CB3"
+  role: "\uBD84\uB300\uC7A5"
+  desc: "\uC81C8\uAD00\uCE21\uAD6D \uACBD\uACC4\uBC18 \uCD5C\uC804\uC120\uC758 \uBD84\uB300\uC7A5.
+    \uB0C9\uCCA0\uD55C \uD310\uB2E8\uB825\uACFC \uC644\uBCBD\uD55C \uC0AC\uACA9 \uC815\uBC00\uB3C4\uB85C
+    \uD604\uC7A5\uD300\uC744 \uC774\uB048\uB2E4."
+  portrait: {fileID: 21300000, guid: ca36e33090e56c744a3449b448e2aa76, type: 3}
+  squad: squad1
+  str: 3
+  intelligence: 2
+  defense: 1
+  resistance: 1
+  vitality: 2
+  range: 2
+  speed: 1
+  skill0: 0
+  skill0Cd: 2
+  skill1: 15
+  skill1Cd: 3
+  skillUlt: 16
+  basicHits: 1
+  syncPassive:
+    cold:
+      selfAtkMult: 1.5
+      teamAtkMult: 1
+      receivedHealMult: 0.6
+      selfHealMult: 1
+      selfMagicDmgMult: 1
+      shieldMult: 1
+      aoeDamageMult: 1
+      atkUpMult: 1
+      healReducesTargetSync: 0
+      killGaugeBonus: 0
+      cannotHealAllies: 0
+      soaMissDelta: 0
+      soaCritDelta: 0
+      soaFirstHitGuaranteed: 0
+      soaMissForce: 0
+      soaCritForce: 0
+    resonance:
+      selfAtkMult: 1.25
+      teamAtkMult: 1.25
+      receivedHealMult: 1
+      selfHealMult: 1
+      selfMagicDmgMult: 1
+      shieldMult: 1
+      aoeDamageMult: 1
+      atkUpMult: 1
+      healReducesTargetSync: 0
+      killGaugeBonus: 0
+      cannotHealAllies: 0
+      soaMissDelta: 0
+      soaCritDelta: 0
+      soaFirstHitGuaranteed: 0
+      soaMissForce: 0
+      soaCritForce: 0
+    explode:
+      selfAtkMult: 1.8
+      teamAtkMult: 1
+      receivedHealMult: 1
+      selfHealMult: 1
+      selfMagicDmgMult: 1
+      shieldMult: 1
+      aoeDamageMult: 1
+      atkUpMult: 1
+      healReducesTargetSync: 0
+      killGaugeBonus: 0
+      cannotHealAllies: 0
+      soaMissDelta: 0
+      soaCritDelta: 0
+      soaFirstHitGuaranteed: 0
+      soaMissForce: 0
+      soaCritForce: 0
+  modeStory: 1
+  modeBattle: 1
+  modeLineDefense: 1

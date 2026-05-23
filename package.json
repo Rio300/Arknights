@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "mcp-unity-server": "^1.0.0",
+    "uuid": "^14.0.0"
+  }
+}
