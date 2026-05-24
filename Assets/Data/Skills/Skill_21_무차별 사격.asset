@@ -18,9 +18,9 @@ MonoBehaviour:
   - "\uAD11\uC5ED"
   - "\uBB3C\uB9AC"
   - "\uD310\uC815"
-  targetType: 1
+  targetType: 6
   damageType: 0
-  targetDesc: "\uBAA8\uB4E0 \uC801"
+  targetDesc: "\uB808\uC778\uBCC4 \uCD5C\uC804\uC120 \uC801 1\uCCB4"
   effectDesc: "\uBB3C\uB9AC \uD53C\uD574 \uAC01 \uD0C0\uACA9\uB9C8\uB2E4 \uD310\uC815"
   lore: 
   effectSprite: {fileID: 0}

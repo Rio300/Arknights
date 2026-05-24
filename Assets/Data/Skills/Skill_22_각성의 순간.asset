@@ -19,9 +19,9 @@ MonoBehaviour:
   - "\uBB3C\uB9AC"
   - "\uAD81\uADF9"
   - "\uD655\uC815"
-  targetType: 0
+  targetType: 6
   damageType: 0
-  targetDesc: "\uC801 1\uCCB4"
+  targetDesc: "\uB808\uC778\uBCC4 \uCD5C\uC804\uC120 \uC801 1\uCCB4"
   effectDesc: "ATK 350% \uD655\uC815 \uBB3C\uB9AC \uD53C\uD574 (\uD310\uC815 \uC5C6\uC74C)"
   lore: 
   effectSprite: {fileID: 0}

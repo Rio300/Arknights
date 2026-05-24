@@ -33,8 +33,9 @@ public abstract class AgentRuntime
 public class AllyRuntime : AgentRuntime
 {
     public AgentData       data;
-    public SkillData       skill1Data;
-    public SkillData       skillUltData;
+    public SkillData       skill1Data;    // S1 (CD 2)
+    public SkillData       skill2Data;    // S2 (CD 3)
+    public SkillData       skillUltData;  // ULT (게이지)
     public SyncPassiveData syncPassive => data?.syncPassive ?? new SyncPassiveData();
 
     public string agentName  => data?.agentName ?? "";
@@ -44,6 +45,7 @@ public class AllyRuntime : AgentRuntime
     // 스킬 쿨타임/게이지
     public int   skillGauge    = 0;   // 0~100
     public int   skill1CdLeft  = 0;
+    public int   skill2CdLeft  = 0;
 
     // 심연 감응
     public int   syncLevel           = 25;
@@ -52,13 +54,14 @@ public class AllyRuntime : AgentRuntime
     // 버프
     public float atkUpBuff = 1f;
 
-    public static AllyRuntime From(AgentData d, SkillData s1, SkillData sUlt, string row, string lane)
+    public static AllyRuntime From(AgentData d, SkillData s1, SkillData s2, SkillData sUlt, string row, string lane)
     {
         int hp = (d.vitality + 1) * 20;
         return new AllyRuntime
         {
             data         = d,
             skill1Data   = s1,
+            skill2Data   = s2,
             skillUltData = sUlt,
             str          = d.str,
             intelligence = d.intelligence,

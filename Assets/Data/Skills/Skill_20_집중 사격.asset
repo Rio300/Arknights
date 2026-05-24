@@ -29,4 +29,5 @@ MonoBehaviour:
   healMult: 1
   maxTargets: 0
   isSoaMultiHit: 1
+  hitCount: 3
   ignoreDefense: 0

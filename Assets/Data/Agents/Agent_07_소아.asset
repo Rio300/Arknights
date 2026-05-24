@@ -29,11 +29,11 @@ MonoBehaviour:
   vitality: 1
   range: 1
   speed: 1
-  skill0: 19
+  skill0: 20
   skill0Cd: 2
-  skill1: 20
+  skill1: 21
   skill1Cd: 3
-  skillUlt: 21
+  skillUlt: 22
   basicHits: 2
   syncPassive:
     cold:

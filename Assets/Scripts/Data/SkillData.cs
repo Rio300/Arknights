@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum SkillTargetType { SingleEnemy, AllEnemies, FrontRowEnemies, AllAllies, LowHpAllies, Self }
+public enum SkillTargetType { SingleEnemy, AllEnemies, FrontRowEnemies, AllAllies, LowHpAllies, Self, FanShape }
 public enum SkillDamageType { Physical, Magic, Chaos, Heal, Shield, Buff, None }
 
 [CreateAssetMenu(fileName = "New Skill", menuName = "BWN/Skill Data")]
@@ -29,6 +29,8 @@ public class SkillData : ScriptableObject
     public int   maxTargets   = 0;
     [Tooltip("소아 3연타 여부")]
     public bool  isSoaMultiHit = false;
+    [Tooltip("소아 단일 대상 다연타 타격 수 (isSoaMultiHit && SingleEnemy 전용)")]
+    public int   hitCount      = 1;
     [Tooltip("방어 무시 여부 (카오스)")]
     public bool  ignoreDefense = false;
 }

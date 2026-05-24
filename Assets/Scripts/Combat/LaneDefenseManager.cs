@@ -170,9 +170,29 @@ public class LaneDefenseManager : MonoBehaviour
         {
             SkillTargetType.AllEnemies      => all,
             SkillTargetType.FrontRowEnemies => all.Where(e => e.distance <= 1).ToList(),
-            SkillTargetType.SingleEnemy     => all.Take(1).ToList(),
-            _ => all,
+            SkillTargetType.SingleEnemy     => all.OrderBy(e => e.distance).Take(1).ToList(),
+            SkillTargetType.FanShape        => GetFanTargets(),
+            _                               => all,
         };
+    }
+
+    /// <summary>
+    /// 부채꼴 판정: 활성 레인별로 최전선 적 1체씩 선택한다.
+    /// 레인이 3개면 최대 3체, 빈 레인은 제외.
+    /// </summary>
+    private List<EnemyRuntime> GetFanTargets()
+    {
+        var result = new List<EnemyRuntime>();
+        foreach (var lane in _lanes.Values)
+        {
+            var front = lane.enemies
+                .Where(e => e.IsAlive)
+                .OrderBy(e => e.distance)
+                .FirstOrDefault();
+            if (front != null)
+                result.Add(front);
+        }
+        return result;
     }
 
     public List<AllyRuntime> GetActiveAllies()

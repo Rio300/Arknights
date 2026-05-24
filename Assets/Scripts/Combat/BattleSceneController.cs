@@ -70,12 +70,13 @@ public class BattleSceneController : MonoBehaviour
         for (int i = 0; i < selectedAgents.Count; i++)
         {
             var data  = selectedAgents[i];
-            var s1    = FindSkill(data.skill1);
+            var s1    = FindSkill(data.skill0);   // skill0 = S1
+            var s2    = FindSkill(data.skill1);   // skill1 = S2
             var sUlt  = FindSkill(data.skillUlt);
             string row  = i < agentRows.Count  ? agentRows[i]  : "front";
             string lane = i < agentLanes.Count ? agentLanes[i] : "A";
 
-            allies.Add(AllyRuntime.From(data, s1, sUlt, row, lane));
+            allies.Add(AllyRuntime.From(data, s1, s2, sUlt, row, lane));
         }
 
         return allies;

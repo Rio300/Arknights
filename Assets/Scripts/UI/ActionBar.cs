@@ -3,19 +3,21 @@ using UnityEngine.UI;
 using TMPro;
 
 /// <summary>
-/// 수동 입력 액션 바. 기본공격 / 스킬1 / 궁극기 버튼과 AUTO 토글.
+/// 수동 입력 액션 바. 기본공격 / S1 / S2 / 궁극기 버튼과 AUTO 토글.
 /// </summary>
 public class ActionBar : MonoBehaviour
 {
     [Header("버튼")]
     public Button              basicButton;
     public Button              skill1Button;
+    public Button              skill2Button;
     public Button              ultButton;
     public Button              autoToggleButton;
 
     [Header("버튼 라벨")]
     public TextMeshProUGUI     basicLabel;
     public TextMeshProUGUI     skill1Label;
+    public TextMeshProUGUI     skill2Label;
     public TextMeshProUGUI     ultLabel;
     public TextMeshProUGUI     autoLabel;
 
@@ -24,6 +26,7 @@ public class ActionBar : MonoBehaviour
 
     [Header("쿨타임 오버레이")]
     public TextMeshProUGUI     skill1CdOverlay;
+    public TextMeshProUGUI     skill2CdOverlay;
 
     private TurnManager  _turnManager;
     private AllyRuntime  _currentActor;
@@ -36,6 +39,7 @@ public class ActionBar : MonoBehaviour
 
         basicButton?.onClick .AddListener(OnBasic);
         skill1Button?.onClick.AddListener(OnSkill1);
+        skill2Button?.onClick.AddListener(OnSkill2);
         ultButton?.onClick   .AddListener(OnUlt);
         autoToggleButton?.onClick.AddListener(OnAutoToggle);
 
@@ -72,17 +76,27 @@ public class ActionBar : MonoBehaviour
         // 스킬명 표시
         if (skill1Label && _currentActor.skill1Data != null)
             skill1Label.text = _currentActor.skill1Data.skillName;
-
+        if (skill2Label && _currentActor.skill2Data != null)
+            skill2Label.text = _currentActor.skill2Data.skillName;
         if (ultLabel && _currentActor.skillUltData != null)
             ultLabel.text = _currentActor.skillUltData.skillName;
 
-        // 스킬1 쿨타임
+        // S1 쿨타임
         bool skill1Ready = _currentActor.skill1CdLeft <= 0;
         if (skill1Button) skill1Button.interactable = skill1Ready;
         if (skill1CdOverlay)
         {
             skill1CdOverlay.gameObject.SetActive(!skill1Ready);
             skill1CdOverlay.text = $"CD {_currentActor.skill1CdLeft}";
+        }
+
+        // S2 쿨타임
+        bool skill2Ready = _currentActor.skill2CdLeft <= 0;
+        if (skill2Button) skill2Button.interactable = skill2Ready;
+        if (skill2CdOverlay)
+        {
+            skill2CdOverlay.gameObject.SetActive(!skill2Ready);
+            skill2CdOverlay.text = $"CD {_currentActor.skill2CdLeft}";
         }
 
         // 궁극기 게이지 강조
@@ -108,6 +122,14 @@ public class ActionBar : MonoBehaviour
         SetInteractable(false);
     }
 
+    private void OnSkill2()
+    {
+        if (_currentActor == null || _turnManager.AutoMode) return;
+        if (_currentActor.skill2CdLeft > 0) return;
+        _turnManager.ExecuteManualAction(_currentActor, ActionType.Skill2);
+        SetInteractable(false);
+    }
+
     private void OnUlt()
     {
         if (_currentActor == null || _turnManager.AutoMode) return;
@@ -130,6 +152,7 @@ public class ActionBar : MonoBehaviour
     {
         if (basicButton)  basicButton.interactable  = on;
         if (skill1Button) skill1Button.interactable = on && (_currentActor?.skill1CdLeft <= 0 == true);
+        if (skill2Button) skill2Button.interactable = on && (_currentActor?.skill2CdLeft <= 0 == true);
         if (ultButton)    ultButton.interactable    = on && (_currentActor?.skillGauge >= 100 == true);
     }
 

@@ -35,6 +35,10 @@ public class TurnManager : MonoBehaviour
     private int                 _turnIdx     = 0;
     private Coroutine           _autoCoroutine;
 
+    // 소아 판정 배율 상수
+    private const float SOA_MISS_MULT = 0.5f;
+    private const float SOA_CRIT_MULT = 1.5f;
+
     // ── 초기화 ─────────────────────────────────────────────────
 
     private void Awake()
@@ -118,7 +122,8 @@ public class TurnManager : MonoBehaviour
             {
                 case ActionType.Basic:  ExecuteBasicAttack(ally);  break;
                 case ActionType.Skill1: ExecuteSkill(ally, 1);     break;
-                case ActionType.Ult:    ExecuteSkill(ally, 2);     break;
+                case ActionType.Skill2: ExecuteSkill(ally, 2);     break;
+                case ActionType.Ult:    ExecuteSkill(ally, 3);     break;
             }
         }
         else if (actor is EnemyRuntime enemy)
@@ -140,23 +145,15 @@ public class TurnManager : MonoBehaviour
         float syncMult = syncSystem.GetAtkMult(caster);
         int   dmg      = CalcPhysical(caster.str, target.defense, syncMult);
 
-        // 소아 3연타 판정
+        // 소아 다연타 판정
         if (caster.data.basicHits >= 2)
         {
             for (int i = 0; i < caster.data.basicHits; i++)
             {
-                var   zone   = syncSystem.GetZone(caster);
-                var   zPassive = caster.syncPassive.Get(zone);
-                float roll   = Random.value;
-                float miss   = 0.50f + caster.syncPassive.cold.soaMissDelta;
-                float crit   = 1f    - caster.syncPassive.cold.soaCritDelta;
-                float mult   = roll < miss ? 0f : roll >= crit ? 1.5f : 1f;
-                if (i == 0 && zone == SyncZone.Resonance
-                           && caster.syncPassive.resonance.soaFirstHitGuaranteed)
-
-                    mult = Mathf.Max(mult, 1f);
-                target.TakeDamage(Mathf.RoundToInt(dmg * mult));
-                Log($"{caster.agentName} 기본공격 {i+1}타: {Mathf.RoundToInt(dmg * mult)}");
+                float mult    = RollSoaHit(caster, i);
+                int   hitDmg  = Mathf.RoundToInt(dmg * mult);
+                target.TakeDamage(hitDmg);
+                Log($"{caster.agentName} 기본공격 {i + 1}타 [{HitLabel(mult)}] {hitDmg}");
             }
         }
         else
@@ -176,10 +173,16 @@ public class TurnManager : MonoBehaviour
     }
 
     // ── 스킬 실행 ──────────────────────────────────────────────
+    // tier: 1=S1(skill1Data), 2=S2(skill2Data), 3=ULT(skillUltData)
 
-    private void ExecuteSkill(AllyRuntime caster, int tier) // tier: 1=skill1, 2=ult
+    private void ExecuteSkill(AllyRuntime caster, int tier)
     {
-        SkillData skill = tier == 2 ? caster.skillUltData : caster.skill1Data;
+        SkillData skill = tier switch
+        {
+            3    => caster.skillUltData,
+            2    => caster.skill2Data,
+            _    => caster.skill1Data,
+        };
         if (skill == null) return;
 
         float syncMult = syncSystem.GetAtkMult(caster);
@@ -202,25 +205,55 @@ public class TurnManager : MonoBehaviour
                 break;
         }
 
-        int gainedGauge = tier == 2 ? 0 : GameConstants.GAUGE_ON_SKILL1;
-        caster.skillGauge = Mathf.Min(100, caster.skillGauge + gainedGauge);
+        // 게이지 처리
+        if (tier == 3)
+        {
+            caster.skillGauge = 0;  // ULT 사용 시 게이지 초기화
+        }
+        else
+        {
+            int gaugeGain = tier == 2 ? GameConstants.GAUGE_ON_SKILL2 : GameConstants.GAUGE_ON_SKILL1;
+            caster.skillGauge = Mathf.Min(100, caster.skillGauge + gaugeGain);
+        }
 
-        // 쿨타임 설정
-        if (tier == 1) caster.skill1CdLeft = caster.data.skill1Cd;
+        // 쿨타임 설정 (AgentData: skill0Cd=S1, skill1Cd=S2)
+        if (tier == 1) caster.skill1CdLeft = caster.data.skill0Cd;
+        if (tier == 2) caster.skill2CdLeft = caster.data.skill1Cd;
 
         Log($"{caster.agentName} {skill.skillName} 사용");
     }
 
     private void DealSkillDamage(AllyRuntime caster, SkillData skill, float syncMult)
     {
-        int rawAtk = skill.damageType == SkillDamageType.Magic ? caster.intelligence : caster.str;
+        int rawAtk  = skill.damageType == SkillDamageType.Magic ? caster.intelligence : caster.str;
         var targets = GetSkillTargets(skill);
+
         foreach (var t in targets)
         {
-            int dmg = skill.ignoreDefense
+            int baseDmg = skill.ignoreDefense
                 ? Mathf.RoundToInt(rawAtk * skill.damageMult * syncMult)
                 : CalcPhysical(rawAtk, t.defense, syncMult * skill.damageMult);
-            t.TakeDamage(dmg);
+
+            if (skill.isSoaMultiHit)
+            {
+                // 소아 판정 다연타: SingleEnemy→hitCount회, AllEnemies→각 1타
+                int hits = (skill.targetType == SkillTargetType.SingleEnemy)
+                    ? Mathf.Max(1, skill.hitCount)
+                    : 1;
+
+                for (int i = 0; i < hits; i++)
+                {
+                    float mult   = RollSoaHit(caster, i);
+                    int   hitDmg = Mathf.RoundToInt(baseDmg * mult);
+                    t.TakeDamage(hitDmg);
+                    Log($"{caster.agentName} {skill.skillName} {i + 1}타 [{HitLabel(mult)}] {hitDmg}");
+                }
+            }
+            else
+            {
+                t.TakeDamage(baseDmg);
+            }
+
             if (!t.IsAlive) { syncSystem.OnKill(caster); CheckVictory(); }
         }
     }
@@ -237,6 +270,7 @@ public class TurnManager : MonoBehaviour
             float recvMult = t is AllyRuntime a ? syncSystem.GetReceivedHealMult(a) : 1f;
             int   amount   = Mathf.RoundToInt(caster.intelligence * skill.healMult * healSyncMult * recvMult);
             t.Heal(amount);
+            Log($"{t.agentName} +{amount} HP 회복");
             if (t is AllyRuntime ta)
                 syncSystem.OnHeal(caster, ta);
         }
@@ -250,6 +284,7 @@ public class TurnManager : MonoBehaviour
         {
             int amount = Mathf.RoundToInt((caster.str + caster.data.defense) * 10 * skill.healMult * shieldMult);
             t.AddShield(amount);
+            Log($"{t.agentName} +{amount} 보호막 부여");
         }
     }
 
@@ -260,6 +295,44 @@ public class TurnManager : MonoBehaviour
             ally.atkUpBuff = buffMult;
         Log($"ATK UP x{buffMult:F2} 부여");
     }
+
+    // ── 소아 판정 헬퍼 ─────────────────────────────────────────
+
+    /// <summary>
+    /// 소아 한 타의 배율을 굴린다. 폭발 구간은 강제 확률 적용.
+    /// hitIndex: 연타 순서 (0부터). 공명 구간 첫 타 확정 명중에 사용.
+    /// </summary>
+    private float RollSoaHit(AllyRuntime caster, int hitIndex)
+    {
+        var   zone     = syncSystem.GetZone(caster);
+        var   zPassive = caster.syncPassive.Get(zone);
+        float roll     = Random.value;
+        float mult;
+
+        // 폭발 구간: soaMissForce / soaCritForce 강제 확률 적용
+        if (zone == SyncZone.Explode && (zPassive.soaMissForce > 0f || zPassive.soaCritForce > 0f))
+        {
+            mult = roll < zPassive.soaMissForce ? SOA_MISS_MULT : SOA_CRIT_MULT;
+        }
+        else
+        {
+            // 기본: 빗나감 20%, 명중 60%, 약점 20%
+            float missThresh = 0.20f + zPassive.soaMissDelta;        // Cold: 0.10
+            float critThresh = 1f   - (0.20f + zPassive.soaCritDelta); // Cold: 0.70
+            mult = roll < missThresh ? SOA_MISS_MULT
+                 : roll >= critThresh ? SOA_CRIT_MULT
+                 : 1f;
+        }
+
+        // 공명 구간: 첫 타 확정 명중
+        if (hitIndex == 0 && zone == SyncZone.Resonance && zPassive.soaFirstHitGuaranteed)
+            mult = Mathf.Max(mult, 1f);
+
+        return mult;
+    }
+
+    private string HitLabel(float mult)
+        => mult <= SOA_MISS_MULT ? "빗나감" : mult >= SOA_CRIT_MULT ? "약점!" : "명중";
 
     // ── 적 AI ──────────────────────────────────────────────────
 
@@ -296,15 +369,17 @@ public class TurnManager : MonoBehaviour
     private ActionType ChooseAutoAction(AgentRuntime actor)
     {
         if (actor is not AllyRuntime ally) return ActionType.Basic;
-        if (ally.skillGauge >= 100) return ActionType.Ult;
-        if (ally.skill1CdLeft <= 0)  return ActionType.Skill1;
+        if (ally.skillGauge >= 100)        return ActionType.Ult;
+        if (ally.skill1CdLeft <= 0)         return ActionType.Skill1;
+        if (ally.skill2CdLeft <= 0)         return ActionType.Skill2;
         return ActionType.Basic;
     }
 
     private void TickCooldowns(AgentRuntime actor)
     {
-        if (actor is AllyRuntime a && a.skill1CdLeft > 0)
-            a.skill1CdLeft--;
+        if (actor is not AllyRuntime a) return;
+        if (a.skill1CdLeft > 0) a.skill1CdLeft--;
+        if (a.skill2CdLeft > 0) a.skill2CdLeft--;
     }
 
     private void CheckRoundEnd()
@@ -368,4 +443,4 @@ public class TurnManager : MonoBehaviour
     private void Log(string msg) => OnLogMessage.Invoke(msg);
 }
 
-public enum ActionType { Basic, Skill1, Ult }
+public enum ActionType { Basic, Skill1, Skill2, Ult }
