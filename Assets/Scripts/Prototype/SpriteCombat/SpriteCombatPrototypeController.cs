@@ -98,6 +98,7 @@ namespace Prototype.SpriteCombat
                 return;
             }
 
+            go.AddComponent<SpriteAgentStress>();
             slot.PlaceAgent(agent);
         }
 

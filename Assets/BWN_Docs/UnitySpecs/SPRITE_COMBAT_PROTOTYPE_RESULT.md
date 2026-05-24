@@ -1,6 +1,6 @@
 # Sprite Combat Prototype — 구현 결과 요약
 
-Last updated: 2026-05-24 (세션 5)
+Last updated: 2026-05-24 (세션 6)
 
 ---
 
@@ -17,15 +17,16 @@ Last updated: 2026-05-24 (세션 5)
 | `WaypointPath.cs` | 순서형 Transform 웨이포인트 경로 (Gizmo: 녹색→주황→빨간) |
 | `DeploymentSlot.cs` | 배치 슬롯 클릭 감지, 점유/비점유 색 전환, 다이아몬드 Gizmo |
 | `SpriteEnemyController.cs` | WaypointPath 순서 이동, localScale.x 방향 전환, HP 라벨, Active 정적 리스트 |
-| `SpriteAgentController.cs` | 적 탐지(Active 리스트), 코루틴 공격, 공격 시 적 방향으로 스프라이트 플립, 서치레인지 Gizmo |
-| `SpriteCombatPrototypeController.cs` | 웨이브 스폰, 클릭 배치/제거, 기지 HP, OnGUI HUD |
+| `SpriteAgentController.cs` | 상태머신(Idle/Chasing/Attacking/Returning), X축 자율 이동, 방향 전환, 서치레인지 Gizmo |
+| `SpriteAgentStress.cs` | 심연 감응 게이지, 적 근접 압박 계산, 처치 시 감소, 구간별 데미지 배율, OnGUI 바 |
+| `SpriteCombatPrototypeController.cs` | 웨이브 스폰, 클릭 배치/제거, 기지 HP, 배치 시 SpriteAgentStress 자동 추가, OnGUI HUD |
 
 ### 에디터 툴 (BWN 커스텀 메뉴 — Editor 전용, 빌드 미포함)
 
 | 메뉴 | 역할 |
 |---|---|
 | `BWN/Prototype/Setup A-7 Map` | 씬 원클릭 재빌드 — 슬롯 A=Seoha, B=Irin, C=Soa, D=Seoha. 배경 PNG 자동 적용 |
-| `BWN/Prototype/Apply Background` | 현재 씬의 Background 오브젝트에 배경 PNG를 즉시 적용 (cover 스케일) |
+| `BWN/Prototype/Apply Background` | 현재 씬 Background 오브젝트에 배경 PNG 즉시 적용 (cover 스케일) |
 | `BWN/Prototype/Remove White Bg - Seoha/Irin/Soa/ChairFigure` | 흰 배경 제거 → `Transparent/` 저장 |
 | `BWN/Prototype/Setup Character - Seoha/Irin/Soa` | 5종 슬라이싱 + 클립 + AnimatorController + 프리팹 와이어링 |
 | `BWN/Prototype/Setup Enemy - ChairFigure` | 적 스프라이트 동일 파이프라인 |
@@ -105,9 +106,55 @@ UISprite PPU에 의존하지 않고 월드유닛 기준으로 정확히 계산�
 - `SpriteEnemyController`: `health.OnDamaged` 구독 → 살아있을 때 `Hit` trigger 발동
 
 #### 에이전트 방향 전환 (세션 5)
-- `SpriteAgentController.FaceTarget()` — 공격 시작 시 타겟 x 좌표와 자신 x 좌표를 비교하여 `localScale.x`를 `+1 / -1`로 플립
-- 인스펙터 필드 `Sprite Default Facing Right` (bool) — 원본 스프라이트가 오른쪽을 향하면 true(기본값), 왼쪽이면 false
-- 적이 통과해서 위치가 바뀌어도 공격마다 자동 갱신
+- `SpriteAgentController.FaceDirection(xDir)` — 이동·공격 시 X축 방향 기준 `localScale.x` 플립
+- `spriteDefaultFacingRight = false` **(기본값 false)** — 캐릭터 스프라이트 원본이 왼쪽을 향함. 오른쪽 기본이면 true로 변경
+- 이동 중에도 방향 전환됨 (Chasing/Returning 상태에서도 호출)
+
+#### 에이전트 자율 이동 (세션 6)
+
+`SpriteAgentController` 상태머신으로 재설계.
+
+| 상태 | 전환 조건 |
+|---|---|
+| `Idle` | searchRange 내 적 탐지 → Chasing |
+| `Chasing` | X축 engageRange 이하 또는 maxAdvance 도달 → Attacking / 적 없음 → Returning |
+| `Attacking` | 적 없음 → Returning (코루틴 완료 후) |
+| `Returning` | 슬롯 복귀 → Idle / 복귀 중 적 탐지 → Chasing |
+
+```
+주요 파라미터 (Inspector):
+  searchRange  = 4u    탐지 범위
+  engageRange  = 1.5u  교전 시작 거리 (X축 거리 기준)
+  maxAdvance   = 2u    슬롯에서 최대 전진 거리
+  moveSpeed    = 2u/s  이동 속도
+```
+
+**알려진 이슈 (테스트 버전 허용):**
+- 에이전트 간 충돌 없음 (겹침 발생)
+- 공격 코루틴 실행 중 Returning 전환 시 이동 중 데미지 판정
+- sortingOrder 고정 (이동 중 레이어 겹침)
+
+#### 심연 감응 게이지 (세션 6)
+
+`SpriteAgentStress.cs` — 배치 시 `SpriteCombatPrototypeController`가 `AddComponent`로 자동 추가. 제거 시 해당 줄만 삭제.
+
+```
+구간:
+  0 ~ 33  냉정  (파랑)  — 데미지 ×1.0
+ 34 ~ 66  공명  (초록)  — 데미지 ×1.2  (강화)
+ 67 ~ 99  침식  (빨강)  — 데미지 ×0.8  (약화)
+    100   폭발         — 패시브 발동 후 25로 초기화
+
+증가: 반경(6u) 내 적 생존 시 틱마다 (거리 반비례 × 수 비례)
+감소: 적 처치 시 -6
+```
+
+캐릭터 머리 위 컬러 바로 현재 구간 표시. 구간 전환 시 콘솔 로그.
+
+**설계 방향 (게임 디자인):**
+- 근접(블로커): 경로 위 배치 → 적과 근접 거리 유지 → 압박 상시 수신 → 자연스러운 침식
+- 원거리(비블로커): 경로 밖 배치 → 거리 압박 낮음 → 별도 트리거(아군 전투불능, 기지 도달) 예정
+- "빠르게 처치 못하면 잠식이 늘어난다" — 전투 압박과 서사적 심리 잠식이 직결
 
 ### 배경 (세션 5)
 
@@ -175,11 +222,14 @@ EnemyDummy는 계속 빨간 플레이스홀더로 유지. 시트 생성 후 별�
 
 ## 다음 우선순위
 
-1. **Unity MCP 연결 후 배경 적용 확인** — `BWN/Prototype/Apply Background` 실행, 씬에서 배경 육안 확인
-2. **Play 모드 검증** — Seoha/Irin/Soa 배치, 공격 시 방향 전환, ChairFigure Hit 애니 확인
-3. **클립 FPS 튜닝** — `BWN/Prototype/Rebuild Clip`으로 Idle 속도 등 캐릭터별 조정
-4. **OrthoSize 확정** — 배경 + 스프라이트 동시 확인 후 5.5 유지 여부 재검토
-5. **적 공격 기능** — 현재 적은 이동 + Hit 반응만 있음, 직접 공격 추가 여부 검토
+1. **자율 이동 + 심연 감응 Play 모드 검증**
+   - 에이전트가 적을 향해 전진/복귀하는지 확인
+   - 게이지 바가 적 근접 시 상승, 처치 시 감소하는지 확인
+   - 공명(초록)→침식(빨강) 시 실제 데미지 배율 차이 체감 여부
+2. **자율 이동 유지 여부 결정** — 어색하면 SpriteAgentController를 이전 고정형으로 롤백
+3. **블로커/비블로커 구분 구현** — 근접은 경로 위 배치+블록, 원거리는 경로 밖+비블록
+4. **원거리 잠식 트리거 설계** — 거리 압박 대신 아군 전투불능/기지 도달 시 게이지 증가
+5. **클립 FPS 튜닝** — `BWN/Prototype/Rebuild Clip`으로 Idle 속도 등 캐릭터별 조정
 
 ---
 
@@ -200,6 +250,7 @@ Assets/Prefabs/Prototype/IrinDummy.prefab                 ← 슬롯 B (scale 1,
 Assets/Prefabs/Prototype/SoaDummy.prefab                  ← 슬롯 C (scale 1, PPU 533)
 Assets/Prefabs/Prototype/EnemyDummy.prefab                ← 적 ChairFigure (scale 1, PPU 462)
 Assets/Scenes/SpriteCombatPrototype.unity                 ← A-7 테스트 씬
+Assets/Scripts/Prototype/SpriteCombat/SpriteAgentStress.cs ← 심연 감응 게이지 (배치 시 자동 추가)
 Assets/Scripts/Prototype/SpriteCombat/                    ← 런타임 스크립트
 Assets/Scripts/Prototype/SpriteCombat/Editor/             ← BWN 에디터 툴
 ```
