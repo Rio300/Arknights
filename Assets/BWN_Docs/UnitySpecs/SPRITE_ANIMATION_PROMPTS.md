@@ -1,16 +1,24 @@
 # Sprite Animation Prompts
 
-Last updated: 2026-05-23
+Last updated: 2026-05-25
 
 ## Purpose
 
 Use this document when generating SD combat sprite sheets with GPT or another image generator.
 
-This is the final reusable prompt set for normal playable operators. Replace the character block and file/state name for Seoha, Irin, Soa, or future characters.
+This is the working prompt set for normal playable operators. Replace the character block and file/state name for Seoha, Irin, Soa, or future characters.
+
+Important:
+
+- The background cleanup pipeline is under review.
+- The fixed 4-frame standard is under review.
+- Do not treat this document as final production approval until the next sprite pipeline decision is made.
 
 ## Production Rule
 
-Current preferred generation pipeline:
+Current production rule is under review.
+
+Previous preferred generation pipeline:
 
 ```text
 Generate on a plain white background.
@@ -18,11 +26,36 @@ Prioritize character quality, consistent face, outfit, scale, and readable silho
 Remove the background later during post-processing.
 ```
 
-Why:
+This is no longer approved as a final production pipeline.
+
+Reason:
+
+- White-background removal can damage pale skin, face highlights, eye whites, hair highlights, and bright anti-aliased pixels.
+- Seoha `Transparent/` output shows visible face degradation after white-background cleanup.
+- Style and color review becomes unreliable when alpha cleanup changes perceived brightness.
+
+Temporary rule:
+
+```text
+Use white background only for rough drafting if it gives better character quality.
+Do not approve white-background cleanup output as final without source-vs-transparent QA.
+For final production tests, prefer transparent PNG output or perfectly flat #00ff00 chroma-key background.
+```
+
+Original reason white background was tested:
 
 - GPT may corrupt green chroma-key backgrounds with noise, glow, gradients, or black areas.
 - White background generation has produced cleaner character art.
 - Background removal can be handled after the sprite quality is approved.
+
+Current open question:
+
+```text
+Before generating the next Seoha replacement set, decide whether final production should use:
+1. transparent PNG source,
+2. flat #00ff00 chroma-key source,
+3. white background source with manual/mask cleanup only.
+```
 
 ## Shared Base Prompt
 
@@ -48,6 +81,8 @@ Canvas and layout:
 - No overlap between frames.
 - Do not crop the body, boots, hands, hair, coat, or weapon.
 
+If a 5-frame or 6-frame state is approved, keep the same 512 x 1024 px frame size and increase only the sheet width.
+
 Character:
 <CHARACTER_IDENTITY_AND_OUTFIT>
 
@@ -62,10 +97,9 @@ Sprite style:
 - Consistent line weight.
 
 Background:
-- Plain flat white background only.
-- No green background.
+- Prefer transparent PNG or perfectly flat solid #00ff00 chroma-key background for final production tests.
+- Plain flat white background is allowed only for rough drafting and must be reviewed before cleanup.
 - No black background.
-- No transparent background.
 - No floor shadow.
 - No drop shadow.
 - No cast shadow.
@@ -135,7 +169,7 @@ Seoha is a cold, quiet female tactical agent.
 Key face traits: pale skin, sharp gray eyes, calm distant expression, restrained serious mood.
 Hair: short black bob hair with uneven bangs and a clean rounded silhouette.
 Outfit: black tactical long coat, white shirt, black tie, black vest, black gloves, black tactical pants, black combat boots, black belt, chest radio, blank ID card holder, generic shoulder patch with no readable text or numbers.
-Weapon or combat role: tactical pistol user, precise ranged attacker.
+Weapon or combat role: tactical sniper rifle user, precise ranged attacker.
 Mood: professional, quiet, controlled, dark tactical.
 ```
 
@@ -169,6 +203,12 @@ Filename:
 <character>_walk_4f.png
 ```
 
+If the 6-frame standard is approved, use:
+
+```text
+<character>_walk_6f.png
+```
+
 Append this animation block to the shared base prompt:
 
 ```text
@@ -194,6 +234,12 @@ Filename:
 <character>_attack_4f.png
 ```
 
+If the 5-frame standard is approved, use:
+
+```text
+<character>_attack_5f.png
+```
+
 Append this animation block to the shared base prompt:
 
 ```text
@@ -216,9 +262,9 @@ For Seoha specifically, use:
 
 ```text
 Attack detail for Seoha:
-Tactical pistol attack.
-Frame 2: raises pistol forward.
-Frame 3: firing pose with clear pistol recoil, no muzzle flash.
+Tactical sniper rifle attack.
+Frame 2: raises the sniper rifle into a controlled shoulder aim.
+Frame 3: firing pose with clear sniper rifle recoil, no muzzle flash.
 Frame 4: controlled recovery stance.
 No shell casing.
 No bullet trail.
@@ -264,6 +310,13 @@ Filename:
 <character>_die_4f.png
 ```
 
+If the 5-frame or 6-frame standard is approved, use:
+
+```text
+<character>_die_5f.png
+<character>_die_6f.png
+```
+
 Append this animation block to the shared base prompt:
 
 ```text
@@ -289,6 +342,13 @@ Filename:
 
 ```text
 <character>_skill_4f.png
+```
+
+If the 5-frame or 6-frame standard is approved, use:
+
+```text
+<character>_skill_5f.png
+<character>_skill_6f.png
 ```
 
 Append this animation block to the shared base prompt:
@@ -331,7 +391,8 @@ Now create <character>_<state>_4f.png using the Sprite Animation Prompts rules:
 - 3/4 front view.
 - Same scale and camera angle in every frame.
 - Feet aligned to the same invisible ground baseline.
-- Plain flat white background only.
+- Transparent PNG or perfectly flat #00ff00 chroma-key background preferred for final production tests.
+- Plain flat white background only if this is a rough draft and source-vs-transparent cleanup QA will be done.
 - No shadow, no gradient, no texture, no noise.
 - No baked combat effects.
 - Effects will be created separately in Unity.
@@ -355,3 +416,20 @@ Approve a generated sheet only if:
 [ ] No unwanted shadow, aura, particles, baked combat effects, or noisy artifacts.
 [ ] Motion reads correctly for the requested state.
 ```
+
+If the state uses 5 or 6 frames, replace the first checklist item with:
+
+```text
+[ ] The approved frame count is clearly separated horizontally.
+[ ] Every frame is exactly the same size.
+```
+
+Cleanup QA checklist:
+
+```text
+[ ] Source and transparent output were compared side by side.
+[ ] Face, eyes, skin highlights, and hair highlights are not erased or faded.
+[ ] The transparent output does not look darker, dirtier, or more broken than the source.
+[ ] Cleanup did not create white halos, gray halos, or semi-transparent holes.
+```
+

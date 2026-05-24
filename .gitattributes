@@ -1,0 +1,33 @@
+# Unity 텍스트 파일 — LF로 통일 (Windows CRLF 경고 방지)
+*.cs        text eol=lf
+*.json      text eol=lf
+*.md        text eol=lf
+*.txt       text eol=lf
+*.yaml      text eol=lf
+*.yml       text eol=lf
+*.asset     text eol=lf
+*.prefab    text eol=lf
+*.unity     text eol=lf
+*.controller text eol=lf
+*.anim      text eol=lf
+*.mat       text eol=lf
+*.meta      text eol=lf
+*.csv       text eol=lf
+*.bat       text eol=crlf
+
+# 바이너리 — diff/merge 끄기
+*.png       binary
+*.jpg       binary
+*.jpeg      binary
+*.gif       binary
+*.bmp       binary
+*.tga       binary
+*.psd       binary
+*.wav       binary
+*.mp3       binary
+*.ogg       binary
+*.fbx       binary
+*.obj       binary
+*.blend     binary
+*.dll       binary
+*.xlsx      binary

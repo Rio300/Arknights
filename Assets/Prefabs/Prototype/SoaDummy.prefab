@@ -10,8 +10,8 @@ GameObject:
   m_Component:
   - component: {fileID: 4155304987870103285}
   - component: {fileID: 7150204329475345730}
-  - component: {fileID: 2616481213358505503}
-  - component: {fileID: 1196845954479176903}
+  - component: {fileID: 7322322431229852582}
+  - component: {fileID: 6178758379735019146}
   m_Layer: 0
   m_Name: SoaDummy
   m_TagString: Untagged
@@ -28,8 +28,8 @@ Transform:
   m_GameObject: {fileID: 1707546509236459318}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 999, y: 999, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -88,12 +88,12 @@ SpriteRenderer:
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 0.16, y: 0.16}
+  m_Size: {x: 0.7204503, y: 1.9212008}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!114 &2616481213358505503
+--- !u!114 &7322322431229852582
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -105,11 +105,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b701093ff0797fd4db40bc30e1e0bac3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Prototype.SpriteCombat.SpriteAgentController
-  searchRange: 4
-  attackCooldown: 1.2
-  attackDamage: 25
-  attackHitDelay: 0.35
---- !u!95 &1196845954479176903
+--- !u!95 &6178758379735019146
 Animator:
   serializedVersion: 7
   m_ObjectHideFlags: 0

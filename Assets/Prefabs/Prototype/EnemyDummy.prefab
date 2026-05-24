@@ -10,9 +10,9 @@ GameObject:
   m_Component:
   - component: {fileID: 2792944419877268807}
   - component: {fileID: 5598677912762610686}
-  - component: {fileID: 4051912699273384180}
-  - component: {fileID: 1370937067316088802}
-  - component: {fileID: 6047377700496825311}
+  - component: {fileID: 2471443648457028255}
+  - component: {fileID: 2129364863124249132}
+  - component: {fileID: 3346286097037895945}
   m_Layer: 0
   m_Name: EnemyDummy
   m_TagString: Untagged
@@ -29,8 +29,8 @@ Transform:
   m_GameObject: {fileID: 8171952895427168964}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 999, y: 999, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -94,7 +94,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!114 &4051912699273384180
+--- !u!114 &2471443648457028255
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -107,7 +107,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Prototype.SpriteCombat.SpriteHealth
   maxHp: 100
---- !u!114 &1370937067316088802
+--- !u!114 &2129364863124249132
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -119,8 +119,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4da098e700087034ea8e0f352a8a9ff5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Prototype.SpriteCombat.SpriteEnemyController
-  moveSpeed: 1.2
---- !u!95 &6047377700496825311
+--- !u!95 &3346286097037895945
 Animator:
   serializedVersion: 7
   m_ObjectHideFlags: 0

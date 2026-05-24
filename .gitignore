@@ -1,4 +1,4 @@
-# Unity generated
+﻿# Unity generated
 Library/
 Temp/
 Obj/
@@ -30,4 +30,16 @@ node_modules/
 # Claude Code
 .claude/
 .mcp.json
-UNITY_HANDOFF.md
+/UNITY_HANDOFF.md
+!Assets/BWN_Docs/UNITY_HANDOFF.md
+
+# 작업 중 임시 파일 (프로젝트 루트)
+/seoha_source_transparent_compare.png
+/sprite_review_contact.png
+
+# 백업 씬·폴더
+Assets/Scenes/*_BACKUP.unity
+Assets/Scenes/*_BACKUP.unity.meta
+Assets/Art/**/Backup_*/
+Assets/Art/**/Backup_*.meta
+

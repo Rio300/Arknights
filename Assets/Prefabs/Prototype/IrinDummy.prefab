@@ -10,8 +10,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1283044919867490416}
   - component: {fileID: 2788186138657008499}
-  - component: {fileID: 3001651957265618440}
-  - component: {fileID: 6748036273918453231}
+  - component: {fileID: 3761552669320102631}
+  - component: {fileID: 4430751501363018793}
   m_Layer: 0
   m_Name: IrinDummy
   m_TagString: Untagged
@@ -28,8 +28,8 @@ Transform:
   m_GameObject: {fileID: 852687713849412403}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 999, y: 999, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -93,7 +93,7 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!114 &3001651957265618440
+--- !u!114 &3761552669320102631
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -105,11 +105,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b701093ff0797fd4db40bc30e1e0bac3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Prototype.SpriteCombat.SpriteAgentController
-  searchRange: 4
-  attackCooldown: 1.2
-  attackDamage: 25
-  attackHitDelay: 0.35
---- !u!95 &6748036273918453231
+--- !u!95 &4430751501363018793
 Animator:
   serializedVersion: 7
   m_ObjectHideFlags: 0

@@ -1,10 +1,10 @@
-using System.IO;
+﻿using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
 
-// Menu: BWN ▶ Prototype ▶ Setup Character - Seoha / Irin
+// Menu: BWN ??Prototype ??Setup Character - Seoha / Irin
 // Slices each state sheet into 4 frames (auto-detects frame width),
 // builds AnimationClips, and creates an AnimatorController with
 // Idle / Walk / Attack / Hit / Die states.
@@ -16,7 +16,7 @@ namespace Prototype.SpriteCombat.Editor
         const float FrameRate          = 8f;
         const float TargetWorldHeight  = 1.92f;   // normal operator height in world units
 
-        static readonly string[] States = { "idle_4f", "walk_4f", "attack_4f", "hit_4f", "die_4f" };
+        static readonly string[] States = { "idle_4f", "walk_4f", "attack_4f", "hit_4f", "die_4f", "skill_s1_precision_snipe_4f", "skill_s2_linear_pierce_4f", "skill_ult_white_night_aimline_4f" };
 
         const string PrefabDir = "Assets/Prefabs/Prototype";
 
@@ -37,7 +37,7 @@ namespace Prototype.SpriteCombat.Editor
         }
 
         [MenuItem("BWN/Prototype/Setup Character - Seoha")]
-        static void SetupSeoha() => Setup(SeohaConfig());
+        public static void SetupSeoha() => Setup(SeohaConfig());
 
         [MenuItem("BWN/Prototype/Setup Character - Irin")]
         static void SetupIrin() => Setup(IrinConfig());
@@ -108,7 +108,7 @@ namespace Prototype.SpriteCombat.Editor
             "Assets/Art/Enemies/ChairFigure/SpritePrototype", "chair-figure_", "ChairFigure",
             PrefabDir + "/EnemyDummy.prefab");
 
-        // ── Core ──────────────────────────────────────────────────────────────
+        // ?? Core ??????????????????????????????????????????????????????????????
 
         static void Setup(Config cfg)
         {
@@ -116,7 +116,7 @@ namespace Prototype.SpriteCombat.Editor
             string spriteDir = AssetDatabase.IsValidFolder(transparentDir) ? transparentDir : cfg.srcDir;
 
             // Compute PPU from the idle sheet's frame height so world height = TargetWorldHeight
-            // at localScale (1,1,1). Works for any sheet size (887px Seoha → 462, 1024px Irin → 533).
+            // at localScale (1,1,1). Works for any sheet size (887px Seoha ??462, 1024px Irin ??533).
             int ppu = ComputePPU(spriteDir, cfg.prefix + "idle_4f");
 
             int sliced = 0;
@@ -137,15 +137,18 @@ namespace Prototype.SpriteCombat.Editor
             var attack = MakeClip(spriteDir, cfg.animPrefix, "Attack", cfg.prefix + "attack_4f", loop: false);
             var hit    = MakeClip(spriteDir, cfg.animPrefix, "Hit",    cfg.prefix + "hit_4f",    loop: false);
             var die    = MakeClip(spriteDir, cfg.animPrefix, "Die",    cfg.prefix + "die_4f",    loop: false);
+            var skill0 = MakeClip(spriteDir, cfg.animPrefix, "Skill0", cfg.prefix + "skill_s1_precision_snipe_4f", loop: false);
+            var skill1 = MakeClip(spriteDir, cfg.animPrefix, "Skill1", cfg.prefix + "skill_s2_linear_pierce_4f", loop: false);
+            var ult    = MakeClip(spriteDir, cfg.animPrefix, "Ultimate", cfg.prefix + "skill_ult_white_night_aimline_4f", loop: false);
 
             if (idle == null || walk == null || attack == null)
             {
-                Debug.LogError("[BWN] Core clip creation failed — check console above.");
+                Debug.LogError("[BWN] Core clip creation failed ??check console above.");
                 return;
             }
 
             string ctrlPath = $"{spriteDir}/{cfg.animPrefix}Animator.controller";
-            BuildAnimatorController(ctrlPath, cfg.animPrefix, idle, walk, attack, hit, die);
+            BuildAnimatorController(ctrlPath, cfg.animPrefix, idle, walk, attack, hit, die, skill0, skill1, ult);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -155,7 +158,7 @@ namespace Prototype.SpriteCombat.Editor
             Debug.Log($"[BWN] {cfg.animPrefix} setup done. Sprites in: {spriteDir}");
         }
 
-        // ── Slice ─────────────────────────────────────────────────────────────
+        // ?? Slice ?????????????????????????????????????????????????????????????
 
         static int ComputePPU(string dir, string idleName)
         {
@@ -182,7 +185,7 @@ namespace Prototype.SpriteCombat.Editor
             }
 
             int ppu = Mathf.RoundToInt(frameH / TargetWorldHeight);
-            Debug.Log($"[BWN] PPU auto: {idleName} frame height={frameH}px → PPU={ppu} ({frameH}/{TargetWorldHeight:F2}={frameH/TargetWorldHeight:F1})");
+            Debug.Log($"[BWN] PPU auto: {idleName} frame height={frameH}px ??PPU={ppu} ({frameH}/{TargetWorldHeight:F2}={frameH/TargetWorldHeight:F1})");
             return ppu;
         }
 
@@ -192,7 +195,7 @@ namespace Prototype.SpriteCombat.Editor
             var    importer = AssetImporter.GetAtPath(path) as TextureImporter;
             if (importer == null) { Debug.LogWarning($"[BWN] Not found: {path}"); return false; }
 
-            // Pass 1 — make readable for pixel inspection
+            // Pass 1 ??make readable for pixel inspection
             importer.textureType         = TextureImporterType.Default;
             importer.isReadable          = true;
             importer.alphaIsTransparency = true;
@@ -233,12 +236,12 @@ namespace Prototype.SpriteCombat.Editor
             EditorUtility.SetDirty(importer);
             importer.SaveAndReimport();
 
-            Debug.Log($"[BWN] Sliced: {name} ({texW}×{texH}, frame {frameW}×{texH})");
+            Debug.Log($"[BWN] Sliced: {name} ({texW}횞{texH}, frame {frameW}횞{texH})");
             return true;
         }
 
         // Scans frame from bottom up; returns normalized pivot of the first row
-        // with enough opaque pixels — the foot baseline.
+        // with enough opaque pixels ??the foot baseline.
         static Vector2 DetectFootPivot(Color[] pixels, int texW,
                                         int frameX, int frameW, int frameH)
         {
@@ -260,7 +263,7 @@ namespace Prototype.SpriteCombat.Editor
             return new Vector2(0.5f, 0f);
         }
 
-        // ── Clips ─────────────────────────────────────────────────────────────
+        // ?? Clips ?????????????????????????????????????????????????????????????
 
         static AnimationClip MakeClip(string dir, string animPrefix, string stateName,
                                        string sheetName, bool loop)
@@ -296,17 +299,21 @@ namespace Prototype.SpriteCombat.Editor
             return clip;
         }
 
-        // ── Animator ──────────────────────────────────────────────────────────
+        // ?? Animator ??????????????????????????????????????????????????????????
 
         static void BuildAnimatorController(string ctrlPath, string animPrefix,
             AnimationClip idle, AnimationClip walk,
-            AnimationClip attack, AnimationClip hit, AnimationClip die)
+            AnimationClip attack, AnimationClip hit, AnimationClip die,
+            AnimationClip skill0, AnimationClip skill1, AnimationClip ultimate)
         {
             if (File.Exists(ctrlPath)) AssetDatabase.DeleteAsset(ctrlPath);
             var ctrl = AnimatorController.CreateAnimatorControllerAtPath(ctrlPath);
 
             ctrl.AddParameter("IsMoving", AnimatorControllerParameterType.Bool);
             ctrl.AddParameter("Attack",   AnimatorControllerParameterType.Trigger);
+            ctrl.AddParameter("Skill0",   AnimatorControllerParameterType.Trigger);
+            ctrl.AddParameter("Skill1",   AnimatorControllerParameterType.Trigger);
+            ctrl.AddParameter("Ultimate", AnimatorControllerParameterType.Trigger);
             ctrl.AddParameter("Hit",      AnimatorControllerParameterType.Trigger);
             ctrl.AddParameter("Die",      AnimatorControllerParameterType.Trigger);
 
@@ -317,28 +324,40 @@ namespace Prototype.SpriteCombat.Editor
             var stAttack = sm.AddState("Attack");
             var stHit    = sm.AddState("Hit");
             var stDie    = sm.AddState("Die");
+            var stSkill0 = skill0   != null ? sm.AddState("Skill0")   : null;
+            var stSkill1 = skill1   != null ? sm.AddState("Skill1")   : null;
+            var stUlt    = ultimate != null ? sm.AddState("Ultimate") : null;
 
             stIdle.motion   = idle;
             stWalk.motion   = walk;
             stAttack.motion = attack;
             stHit.motion    = hit   != null ? hit   : idle;   // fallback if hit sheet missing
             stDie.motion    = die   != null ? die   : idle;
+            if (stSkill0 != null) stSkill0.motion = skill0;
+            if (stSkill1 != null) stSkill1.motion = skill1;
+            if (stUlt    != null) stUlt.motion    = ultimate;
 
             sm.defaultState = stIdle;
 
-            // Idle ↔ Walk
+            // Idle ??Walk
             BoolTransition(stIdle, stWalk, "IsMoving", true);
             BoolTransition(stWalk, stIdle, "IsMoving", false);
 
-            // Any → Attack / Hit / Die (triggers, instant, no self-transition)
+            // Any -> Attack / Skills / Hit / Die (triggers, instant, no self-transition)
             AnyTrigger(sm, stAttack, "Attack");
+            if (stSkill0 != null) AnyTrigger(sm, stSkill0, "Skill0");
+            if (stSkill1 != null) AnyTrigger(sm, stSkill1, "Skill1");
+            if (stUlt    != null) AnyTrigger(sm, stUlt,    "Ultimate");
             AnyTrigger(sm, stHit,    "Hit");
             AnyTrigger(sm, stDie,    "Die");
 
-            // Attack / Hit → Idle (play full clip, then return)
+            // Attack / Skills / Hit -> Idle (play full clip, then return)
             ExitToIdle(stAttack, stIdle);
+            if (stSkill0 != null) ExitToIdle(stSkill0, stIdle);
+            if (stSkill1 != null) ExitToIdle(stSkill1, stIdle);
+            if (stUlt    != null) ExitToIdle(stUlt,    stIdle);
             ExitToIdle(stHit,    stIdle);
-            // Die has no return — object is destroyed externally
+            // Die has no return ??object is destroyed externally
         }
 
         static void BoolTransition(AnimatorState from, AnimatorState to, string param, bool condTrue)
@@ -361,7 +380,7 @@ namespace Prototype.SpriteCombat.Editor
             t.hasExitTime = true; t.exitTime = 1.0f; t.duration = 0;
         }
 
-        // ── Prefab wiring ──────────────────────────────────────────────────────
+        // ?? Prefab wiring ??????????????????????????????????????????????????????
 
         // Assigns the first idle sprite and the animator controller to the agent prefab.
         // No-ops gracefully if the prefab hasn't been created yet (run Setup A-7 Map first).
@@ -381,7 +400,7 @@ namespace Prototype.SpriteCombat.Editor
 
             var prefabRoot = PrefabUtility.LoadPrefabContents(cfg.prefabPath);
 
-            // Real sprite uses PPU 462 → scale (1,1,1) gives correct world height (887/462 = 1.92u)
+            // Real sprite uses PPU 462 ??scale (1,1,1) gives correct world height (887/462 = 1.92u)
             prefabRoot.transform.localScale = Vector3.one;
 
             var sr = prefabRoot.GetComponent<SpriteRenderer>();
@@ -402,3 +421,6 @@ namespace Prototype.SpriteCombat.Editor
         }
     }
 }
+
+
+

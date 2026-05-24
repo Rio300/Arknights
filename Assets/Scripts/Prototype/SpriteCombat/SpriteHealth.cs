@@ -9,14 +9,20 @@ namespace Prototype.SpriteCombat
 
         float currentHp;
 
-        public bool IsAlive  => currentHp > 0f;
-        public float Current => currentHp;
-        public float Max     => maxHp;
+        public bool  IsAlive  => currentHp > 0f;
+        public float Current  => currentHp;
+        public float Max      => maxHp;
 
-        public event Action       OnDeath;
+        public event Action        OnDeath;
         public event Action<float> OnDamaged;
 
         void Awake() => currentHp = maxHp;
+
+        public void Init(float hp)
+        {
+            maxHp     = hp;
+            currentHp = hp;
+        }
 
         public void TakeDamage(float amount)
         {

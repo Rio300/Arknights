@@ -7,7 +7,10 @@ namespace Prototype.SpriteCombat
     [RequireComponent(typeof(SpriteHealth))]
     public class SpriteEnemyController : MonoBehaviour
     {
-        [SerializeField] float moveSpeed = 1.2f;
+        float moveSpeed    = 1.2f;
+        float blockRadius  = 1.8f;
+        float attackDamage = 10f;
+        float attackCooldown = 1.5f;
 
         WaypointPath path;
         int          waypointIndex;
@@ -15,11 +18,14 @@ namespace Prototype.SpriteCombat
         SpriteHealth health;
         bool         dead;
 
-        static readonly int IsMovingHash = Animator.StringToHash("IsMoving");
-        static readonly int HitTrigger  = Animator.StringToHash("Hit");
-        static readonly int DieTrigger  = Animator.StringToHash("Die");
+        bool                  _blocked;
+        SpriteAgentController _blocker;
+        float                 _attackTimer;
 
-        // SpriteAgentController queries this instead of FindObjectsByType.
+        static readonly int IsMovingHash = Animator.StringToHash("IsMoving");
+        static readonly int HitTrigger   = Animator.StringToHash("Hit");
+        static readonly int DieTrigger   = Animator.StringToHash("Die");
+
         public static readonly List<SpriteEnemyController> Active = new List<SpriteEnemyController>();
 
         public bool         IsAlive => !dead;
@@ -31,23 +37,25 @@ namespace Prototype.SpriteCombat
         {
             anim   = GetComponent<Animator>();
             health = GetComponent<SpriteHealth>();
-            health.OnDeath    += HandleDeath;
-        health.OnDamaged  += HandleDamaged;
+            health.OnDeath   += HandleDeath;
+            health.OnDamaged += HandleDamaged;
         }
 
         void OnEnable()  => Active.Add(this);
         void OnDisable() => Active.Remove(this);
         void OnDestroy() => Active.Remove(this);
 
-        /// <summary>
-        /// Called by SpriteCombatPrototypeController right after Instantiate.
-        /// Places the enemy at WP0 and begins navigating toward WP1.
-        /// </summary>
-        public void Init(WaypointPath waypointPath)
+        public void Init(WaypointPath waypointPath, EnemyData data)
         {
             path          = waypointPath;
-            waypointIndex = 1;   // WP0 is spawn position; start moving toward WP1
+            waypointIndex = 1;
             dead          = false;
+
+            moveSpeed     = data.moveSpeed;
+            blockRadius   = data.blockRadius;
+            attackDamage  = data.attackDamage;
+            attackCooldown = data.attackCooldown;
+            health.Init(data.maxHp);
 
             if (path != null && path.Count > 0)
                 transform.position = path.GetPosition(0);
@@ -56,6 +64,16 @@ namespace Prototype.SpriteCombat
         void Update()
         {
             if (dead || path == null) return;
+
+            if (!_blocked)
+                CheckForBlocker();
+
+            if (_blocked)
+            {
+                TryAttackBlocker();
+                if (anim) anim.SetBool(IsMovingHash, false);
+                return;
+            }
 
             if (waypointIndex >= path.Count)
             {
@@ -83,6 +101,49 @@ namespace Prototype.SpriteCombat
             }
 
             if (anim) anim.SetBool(IsMovingHash, true);
+        }
+
+        void CheckForBlocker()
+        {
+            foreach (var slot in DeploymentSlot.All)
+            {
+                if (slot.Kind != SlotType.Melee || !slot.IsOccupied) continue;
+                float dist = Vector3.Distance(transform.position, slot.Agent.transform.position);
+                if (dist < blockRadius)
+                {
+                    _blocked = true;
+                    _blocker = slot.Agent;
+                    return;
+                }
+            }
+        }
+
+        void TryAttackBlocker()
+        {
+            if (_blocker == null || !_blocker.IsAlive)
+            {
+                _blocked = false;
+                _blocker = null;
+                return;
+            }
+
+            FaceToward(_blocker.transform.position);
+
+            _attackTimer -= Time.deltaTime;
+            if (_attackTimer <= 0f)
+            {
+                _attackTimer = attackCooldown;
+                _blocker.Health?.TakeDamage(attackDamage);
+            }
+        }
+
+        void FaceToward(Vector3 target)
+        {
+            float dir = target.x - transform.position.x;
+            if (Mathf.Abs(dir) < 0.01f) return;
+            Vector3 s = transform.localScale;
+            s.x = dir < 0f ? -Mathf.Abs(s.x) : Mathf.Abs(s.x);
+            transform.localScale = s;
         }
 
         void ReachBase()
@@ -121,10 +182,9 @@ namespace Prototype.SpriteCombat
             var style = new GUIStyle(GUI.skin.label)
             {
                 fontSize  = 13,
-                alignment = TextAnchor.MiddleCenter
+                alignment = TextAnchor.MiddleCenter,
             };
             style.normal.textColor = Color.white;
-
             GUI.Label(new Rect(sx - 36f, sy - 13f, 72f, 26f),
                 $"{Mathf.CeilToInt(health.Current)}/{health.Max:0}");
         }

@@ -1,4 +1,4 @@
-﻿# Sprite Combat Current State
+# Sprite Combat Current State
 
 Last updated: 2026-05-25 (세션 10 — 스킬 시스템 완성 + 스킬 스프라이트 파이프라인)
 

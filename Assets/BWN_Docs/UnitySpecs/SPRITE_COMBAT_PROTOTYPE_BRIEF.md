@@ -1,4 +1,8 @@
-# Sprite Combat Prototype Brief
+﻿# Sprite Combat Prototype Brief
+
+> Superseded Note - 2026-05-25
+>
+> This was the first-pass prototype brief. For the current implementation state, read `SPRITE_COMBAT_CURRENT.md` first. Keep this file only for original intent and initial scope.
 
 Last updated: 2026-05-23
 
@@ -213,7 +217,7 @@ If the loop feels good:
 5. Add a small mobile UI layer.
 6. Decide whether this direction replaces or merges with the current line-defense prototype.
 
-## Implementation Result - 2026-05-23 (세션 1)
+## Implementation Result - 2026-05-23 (?몄뀡 1)
 
 Completed in the first map/combat prototype pass:
 
@@ -222,13 +226,12 @@ Completed in the first map/combat prototype pass:
 - Automatic attack loop against the nearest enemy inside range.
 - Basic HUD: Base HP, Kill count, Spawn count.
 
-## Scale Calibration Result - 2026-05-23 (세션 2)
+## Scale Calibration Result - 2026-05-23 (?몄뀡 2)
 
-Completed scale validation at 1920×1080:
+Completed scale validation at 1920횞1080:
 
 - Camera OrthoSize: **5.5**
-- Seoha at 1.92 world units = **17.4% of screen height** (target 12–18%) ✓
-- Map: ~10.2 × 5.7 character tiles, comparable to Arknights standard maps
+- Seoha at 1.92 world units = **17.4% of screen height** (target 12??8%) ??- Map: ~10.2 횞 5.7 character tiles, comparable to Arknights standard maps
 - Enemy traversal time: 16.7 seconds at speed 1.2
 - All scene elements now use `WS(worldUnits)` helper for sprite-PPU-independent sizing
 - Actual Seoha sprite confirmed working in Play mode at correct scale
@@ -245,3 +248,4 @@ Recommended next milestone:
 3. Add Seoha hit animation (`seoha_hit_4f.png` + Hit trigger parameter).
 4. Improve path/slot/range visual indicators for mobile readability.
 5. Re-evaluate OrthoSize after real sprites are in (transparent margins reduce apparent character size).
+

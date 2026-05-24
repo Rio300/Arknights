@@ -1,110 +1,147 @@
-# Unity Project Status
+﻿# Unity Project Status
 
-Last updated: 2026-05-23
+Last updated: 2026-05-25
 
 ## Project Direction
 
-Boundary White Night has mostly migrated from the original React/Web prototype into Unity 6. The Unity version is now the active implementation.
+Boundary White Night is currently being developed in Unity. The active experimental direction is a mobile-first 2D/2.5D sprite combat prototype, using chapter-1 characters and a compact tactical defense map.
 
-The move to Unity expands the possible genre range. The current playable slice is a mobile-targeted line-defense RPG prototype, but this should be treated as the current testbed rather than a permanent genre lock.
+The current prototype is not a final genre lock. It is the most active playable testbed for validating:
 
-Existing foundation assets:
+- Sprite readability at mobile camera distance.
+- Deployment slots and waypoint defense flow.
+- Auto attack plus tactical skill intervention.
+- Small chapter-1 map composition.
+- Character skill identity and animation pipeline.
 
-- Worldbuilding
-- Scenario / chapter structure
-- Character profiles and tone
-- Character art direction and current character art
-- First Unity combat/data pass
+## Source Of Truth
 
-The current Unity playable slice is built around:
+Current implementation source of truth:
 
-- Party setup
-- Lane assignment
-- Auto battle with tactical intervention
-- Portrait/card UI
-- Abyss sync state
-- Chapter 1 / LD-A7 as the first playable slice
+- Unity scenes.
+- C# scripts.
+- ScriptableObjects.
+- Art assets under `Assets/Art`.
+- UnitySpecs documents.
 
-The original React documents remain useful for intent, lore, terminology, scenario, character context, art direction, and balance history. The Unity project is now the implementation source of truth.
+Current sprite combat source-of-truth document:
 
-## Current Unity Assets
+```text
+Assets/BWN_Docs/UnitySpecs/SPRITE_COMBAT_CURRENT.md
+```
 
-Scenes:
+Original React/Web documents remain historical references for story, tone, terminology, character context, and earlier combat design.
 
-- `Assets/Scenes/PartySetup.unity`
-- `Assets/Scenes/BattleScene.unity`
+## Active Scenes
 
-Main runtime scripts:
+Primary current scene:
 
-- `Assets/Scripts/GameManager.cs`
-- `Assets/Scripts/Combat/BattleSceneController.cs`
-- `Assets/Scripts/Combat/TurnManager.cs`
-- `Assets/Scripts/Combat/SyncSystem.cs`
-- `Assets/Scripts/Combat/LaneDefenseManager.cs`
-- `Assets/Scripts/Combat/AgentRuntime.cs`
-- `Assets/Scripts/UI/PartySetupController.cs`
-- `Assets/Scripts/UI/LaneHUD.cs`
-- `Assets/Scripts/UI/ActionBar.cs`
-- `Assets/Scripts/UI/EventSystemInputModuleGuard.cs`
+```text
+Assets/Scenes/SpriteCombatPrototype.unity
+```
+
+Older / preserved scenes:
+
+```text
+Assets/Scenes/PartySetup.unity
+Assets/Scenes/BattleScene.unity
+```
+
+## Active Prototype Assets
+
+Scripts:
+
+```text
+Assets/Scripts/Prototype/SpriteCombat/
+Assets/Scripts/Prototype/SpriteCombat/Editor/
+```
 
 Data:
 
-- `Assets/Data/Agents/` - 1st squad, 7 agents.
-- `Assets/Data/Enemies/` - chapter enemies and LD enemies.
-- `Assets/Data/Skills/` - skill ScriptableObjects.
-- `Assets/Data/Stages/Stage_ld-a7.asset` - current line-defense stage.
+```text
+Assets/Data/Prototype/SpriteCombat/
+Table/WaveTable_A7.xlsx
+Table/convert_to_csv.bat
+```
 
-Editor setup:
+Art:
 
-- `Assets/Scripts/Editor/BwnUnitySceneSetupTools.cs`
-- Menu: `BWN > Setup > Run Full Unity Scene Setup`
-- Menu: `BWN > Setup > Fix Current Scene EventSystem`
+```text
+Assets/Art/Characters/Seoha/SpritePrototype/
+Assets/Art/Characters/Irin/
+Assets/Art/Characters/Soa/
+Assets/Art/Enemies/ChairFigure/
+Assets/Art/Backgrounds/Chapter01/
+```
 
-## Recent Fixes
+## Recent Updates
 
-- PartySetup and BattleScene EventSystems now use `InputSystemUIInputModule`.
-- Legacy `StandaloneInputModule` was removed from the two active scenes.
-- Runtime guard added to clean duplicate EventSystems and assign default UI actions.
-- Build Settings include PartySetup and BattleScene.
+- Added `SPRITE_COMBAT_CURRENT.md` as the consolidated current-state document.
+- Replaced encoding-damaged `UNITY_HANDOFF.md` with a readable current handoff.
+- Updated doc index to separate current docs from historical/superseded docs.
+- Seoha basic attack direction changed from pistol-like motion to sniper rifle.
+- Seoha final prototype sprite sheets created and placed in source and `Transparent/` folders.
+- Seoha skill trigger contract added:
+  - `Attack`
+  - `Skill0`
+  - `Skill1`
+  - `Ultimate`
+- `SpriteCharacterSetup.cs` extended to generate Seoha skill animation clips and Animator states.
+- `SpriteAgentController.cs` updated so S1/S2/Ultimate use dedicated animation triggers instead of always using `Attack`.
 
-## Current Working Assumptions
+## Current Known Blocker
 
-- Unity Input System package is the active input backend.
-- Mobile/touch UI is the final target, even when testing in the Editor.
-- Genre direction is broader than the original web prototype. The line-defense RPG loop is the current prototype, not an irreversible final genre decision.
-- World, scenario, and character art are established foundation assets.
-- PartySetup should be the first scene.
-- BattleScene receives selected party data through `GameManager`.
-- Original Web docs may describe behavior that has not been migrated or has changed.
+Unity batchmode could not run because the project is already open in another Unity instance.
+
+Required manual step inside Unity:
+
+```text
+BWN > Prototype > Setup Character - Seoha
+```
+
+After that, confirm:
+
+```text
+Seoha_Skill0.anim
+Seoha_Skill1.anim
+Seoha_Ultimate.anim
+```
+
+are generated in:
+
+```text
+Assets/Art/Characters/Seoha/SpritePrototype/Transparent/
+```
 
 ## Known Risks
 
-- Existing historical handoff docs contain encoding-damaged Korean text. Prefer the clean UnitySpecs docs.
-- Console/compiler status should be checked inside Unity after reloading externally modified scenes/scripts.
-- The current prototype has mostly editor/manual validation. Mobile build validation has not started.
-- Some original systems mention S2, deeper story progression, save data, and browser-specific UI that are not yet Unity-ready.
-- UI layout exists for prototype use, but mobile safe area, touch ergonomics, and small-screen density still need a dedicated pass.
-- Do not let the current line-defense implementation prematurely prevent evaluating other Unity-native genre structures.
+- Some older documents contain encoding-damaged Korean text. Prefer `SPRITE_COMBAT_CURRENT.md` and this status document.
+- Seoha sprite files are placed, but the Unity editor must still regenerate metas/clips/controller if it has not refreshed.
+- The current sprite sheets are final prototype assets, not a locked mass-production standard.
+- Some generated sprite frames touch frame edges. This is acceptable for the prototype but should be corrected in a later polish pass if animation jitter or clipping appears.
+- Mobile build validation has not started.
+- UI/UX for skill selection, target confirmation, and ultimate timing still needs a dedicated pass.
+- Map background should be painted only after waypoint path and deployment spots are fixed.
 
-## Validation Checklist
+## Smoke Test
 
-Use this as the smoke test after Unity changes:
+Use this after Unity refresh or sprite setup changes:
 
-1. Open `PartySetup`.
-2. Confirm exactly one EventSystem exists.
-3. Confirm it has `InputSystemUIInputModule`, not `StandaloneInputModule`.
-4. Press Play from PartySetup.
-5. Select agents.
-6. Assign rows/lanes.
-7. Start battle.
-8. Confirm BattleScene loads.
-9. Confirm lane HUD, action bar, resources, and round text update.
-10. Confirm AUTO/manual actions do not throw console errors.
+1. Open Unity and confirm Console has no compile errors.
+2. Run `BWN > Prototype > Setup Character - Seoha`.
+3. Open `SpriteCombatPrototype.unity`.
+4. Press Play.
+5. Deploy Seoha, Irin, and Soa.
+6. Confirm enemies spawn and move along the waypoint path.
+7. Confirm Seoha basic attack uses the sniper attack sheet.
+8. Trigger S1/S2/Ultimate and confirm each uses the correct animation trigger.
+9. Confirm no console errors.
+10. Check readability at the current camera scale.
 
-Mobile validation, when ready:
+## Mobile Validation Later
 
-1. Confirm Canvas Scaler and safe area behavior.
-2. Confirm touch selection and buttons.
-3. Confirm readable text at target device resolutions.
-4. Confirm no excessive allocations or frame drops during long battles.
-5. Confirm Android/iOS build settings.
+1. Canvas safe area behavior.
+2. Touch target sizes.
+3. Text readability at common phone aspect ratios.
+4. Performance during long waves.
+5. Android/iOS build settings and first development build.

@@ -1,6 +1,6 @@
-# Unity Roles And Todo
+﻿# Unity Roles And Todo
 
-Last updated: 2026-05-23
+Last updated: 2026-05-25
 
 ## Current Authority
 
@@ -11,117 +11,122 @@ Unity project files are the active implementation source of truth:
 - Scenes
 - C# scripts
 - ScriptableObjects
+- Art assets
 - ProjectSettings
 - UnitySpecs documents
 
-Original React/Web documents are reference material. They provide design intent, story, terminology, and historical decisions, but they may not match the Unity version.
+For the current sprite combat prototype, read `SPRITE_COMBAT_CURRENT.md` first.
 
-## Role Model Going Forward
+## Role Model
 
 ### Rio
 
 - Final direction and approvals.
 - Priority decisions.
 - Tone, gameplay feel, mobile target, and scope calls.
-- Genre direction decisions now that Unity has widened the possible game structures.
+- Character role and skill identity decisions.
+- Genre and presentation direction decisions.
 
 ### Codex
 
 - Unity implementation support.
 - Debugging and code changes when requested.
-- Project management and documentation upkeep.
+- Documentation upkeep and handoff cleanup.
 - Unity-first interpretation of old docs.
-- Risk detection across code, data, scenes, UI, and mobile build readiness.
-- Help separate fixed foundation assets from changeable genre/system choices.
+- Risk detection across code, data, scenes, UI, art pipeline, and mobile readiness.
 - Handoff notes after meaningful changes.
 
-Codex should not assume the original React implementation is still correct when Unity files disagree.
+### Claude / Other AI
 
-### Other AI / Tooling
-
-If another AI is used, give it:
+When assigning work to another AI, provide:
 
 1. `Assets/BWN_Docs/UNITY_DOC_INDEX.md`
-2. `Assets/BWN_Docs/UnitySpecs/UNITY_PROJECT_STATUS.md`
-3. `Assets/BWN_Docs/UnitySpecs/UNITY_ROLES_AND_TODO.md`
-4. Only the original docs needed for the task.
+2. `Assets/BWN_Docs/UnitySpecs/SPRITE_COMBAT_CURRENT.md`
+3. `Assets/BWN_Docs/UnitySpecs/UNITY_PROJECT_STATUS.md`
+4. The specific source files or Unity paths needed for the task.
+5. OriginalProject docs only when story/canon/background context is needed.
 
 ## Work Rules
 
-- Prefer Unity current behavior over old docs.
+- Prefer Unity current behavior over old React/Web docs.
 - Preserve canon terminology unless Rio changes it.
 - Treat mobile as the final platform.
-- Treat world, scenario, and character art as established foundation assets.
-- Treat the current line-defense RPG loop as the active prototype, not as a locked final genre.
-- Check scenes and serialized references, not only C#.
-- Keep editor setup scripts aligned with manual scene edits.
-- Record durable decisions in UnitySpecs.
+- Treat the current sprite combat scene as the active prototype.
 - Keep original copied docs unchanged unless explicitly migrating or correcting them.
+- Record durable decisions in UnitySpecs.
+- Separate character animation sheets from VFX assets.
+- Lock waypoint and deployment spot layout before painting final background.
+- When Unity is already open, do not rely on batchmode for asset generation; run the relevant `BWN/Prototype` menu from the Editor.
 
 ## Priority Todo
 
-### P0 - Stabilize Playable Unity Loop
+### P0 - Finish Seoha Sprite Connection
 
-- Confirm PartySetup to BattleScene flow in Editor.
-- Confirm agent selection, row/lane assignment, and battle start.
-- Confirm BattleScene HUD and ActionBar references survive scene reload.
-- Confirm no `StandaloneInputModule` or old `UnityEngine.Input` usage remains in active scenes.
-- Check Console after scene reload for compile errors and missing references.
+- Run `BWN > Prototype > Setup Character - Seoha` inside Unity.
+- Confirm `Seoha_Skill0.anim`, `Seoha_Skill1.anim`, and `Seoha_Ultimate.anim` are generated.
+- Confirm `SeohaAnimator.controller` contains `Skill0`, `Skill1`, and `Ultimate` parameters/states.
+- Play `SpriteCombatPrototype.unity` and verify basic/S1/S2/Ultimate animation triggers.
+- Remove or keep `SpriteCharacterAutoSetupOnce.cs` only after confirming whether the one-shot setup marker has been consumed.
 
-### P1 - Combat Runtime Health
+### P0 - Validate Current Prototype Loop
 
-- Verify TurnManager, LaneDefenseManager, SyncSystem, and AgentRuntime compile cleanly in the current Unity project.
-- Confirm current implemented skill slots match Unity data. The original docs mention S1/S2/Ult, while the current Unity runtime appears focused on Basic/S1/Ult.
-- Confirm damage formulas, cooldowns, sync zones, shields, heals, buffs, and gauge behavior against the Unity ScriptableObjects.
-- Add a small Unity smoke-test path if practical.
+- Deploy Seoha, Irin, and Soa.
+- Confirm melee/ranged slot restrictions.
+- Confirm enemies spawn, move, get blocked, attack, and die.
+- Confirm wave progression continues.
+- Confirm no console errors.
+- Confirm the current camera scale still reads well with final Seoha sniper sprites.
 
-### P1 - Mobile UI Pass
+### P1 - Skill UI/UX Pass
 
-- Review Canvas Scaler settings for PartySetup and BattleScene.
-- Add safe area handling.
+- Decide skill card/button layout for Basic, S1, S2, Ultimate.
+- Decide target selection flow for single-target, line, cone, and support skills.
+- Decide how to show cooldown and ultimate gauge.
+- Decide AUTO behavior for skill usage versus manual intervention.
+- Keep controls mobile-thumb friendly.
+
+### P1 - Map / Spot Layout Lock
+
+- Finalize waypoint route before painting final background.
+- Finalize melee/ranged deployment spot positions.
+- Decide visual language for path, base, spawn, block point, and range indicators.
+- After layout lock, create final chapter-1 small school defense background.
+
+### P1 - Character Skill Pipeline
+
+- Use Seoha as the pipeline reference.
+- After Seoha validation, produce/clean Irin and Soa skill sprites.
+- Keep all muzzle flashes, hit sparks, aim lines, and explosions as separate VFX assets.
+- Do not mass-produce the rest of Squad 1 until Seoha/Irin/Soa feel good in-game.
+
+### P2 - Combat Runtime Health
+
+- Verify cooldowns, target search, hit delay, and damage timing against animation frames.
+- Add skill data fields only when the current hard-coded prototype behavior is accepted.
+- Decide how Abyss Sync/Resonance/Erosion should appear in the sprite prototype.
+- Add a small repeatable smoke test path if practical.
+
+### P2 - Mobile Readiness
+
+- Review Canvas Scaler and safe area.
 - Check touch target sizes.
-- Reduce hover/mouse assumptions.
-- Confirm text readability on common phone aspect ratios.
-- Keep combat controls reachable with thumbs.
-
-### P1 - Genre Direction Review
-
-- Review what Unity now makes possible beyond the original web prototype.
-- Identify which parts are fixed foundation: world, scenario, character art, tone, and first squad identity.
-- Identify which parts remain flexible: battle genre, camera style, exploration structure, scene presentation, progression, and mobile interaction model.
-- Compare the current line-defense loop against other Unity-native options before investing heavily in final UI/production systems.
-- Keep any genre pivot compatible with mobile scope and existing assets.
-
-### P2 - Data And Asset Migration
-
-- Keep `Assets/Art/USED_RESOURCES.md` updated when art is copied or linked.
-- Migrate only assets that are actually used by Unity.
-- Connect missing portraits/icons/sounds only when they are needed by a Unity scene or ScriptableObject.
-- Decide whether story/script data should become ScriptableObjects, JSON, or Timeline/Ink-like assets.
-
-### P2 - Build Readiness
-
-- Confirm Android target settings.
-- Confirm package names, icons, orientation, and supported resolutions.
-- Check IL2CPP/Mono choice for target builds.
-- Check asset compression and texture import settings.
-- Make a first Android development build once the Editor loop is stable.
+- Reduce mouse/keyboard assumptions.
+- Confirm performance during long waves.
+- Prepare first Android development build after the Editor loop is stable.
 
 ### P3 - Documentation Cleanup
 
-- Gradually migrate still-relevant original docs into UnitySpecs.
-- Mark web-only details as historical.
-- Keep a concise daily/current-status section instead of long duplicated logs.
-- Repair or replace encoding-damaged handoff text when it blocks work.
+- Keep `SPRITE_COMBAT_CURRENT.md` current after every meaningful prototype change.
+- Leave older prototype brief/result/resource-plan docs as historical unless there is a reason to delete them.
+- Update `UNITY_HANDOFF.md` only with high-signal handoff status.
+- Do not use encoding-damaged historical docs as the current source of truth.
 
 ## Current Next Step
 
-After the EventSystem reload succeeds, run the Editor smoke test:
+Open Unity and run:
 
-1. Reload externally modified scenes when Unity asks.
-2. Open PartySetup.
-3. Press Play.
-4. Select agents.
-5. Start battle.
-6. Check BattleScene for UI, action flow, and console errors.
-7. Record the result in `UNITY_PROJECT_STATUS.md` if anything changes.
+```text
+BWN > Prototype > Setup Character - Seoha
+```
+
+Then test Seoha basic/S1/S2/Ultimate in `SpriteCombatPrototype.unity`.

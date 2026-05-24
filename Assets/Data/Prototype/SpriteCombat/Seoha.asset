@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4d2c2f01bac96e429e70cb168239935, type: 3}
+  m_Name: Seoha
+  m_EditorClassIdentifier: Assembly-CSharp::Prototype.SpriteCombat.AgentData
+  id: Seoha
+  displayName: "\uC11C\uD558"
+  slotType: 1
+  cardColor: {r: 0.88, g: 0.55, b: 0.65, a: 1}
+  maxHp: 200
+  searchRange: 4
+  attackDamage: 25
+  attackCooldown: 1.2
+  attackHitDelay: 0.35
+  spriteDefaultFacingRight: 0
+  prefab: {fileID: 8349906335704183353, guid: 735414ebb66b18a418ce83599966d2d4, type: 3}
+  skill0Name: "\uC815\uBC00 \uC800\uACA9"
+  skill0Mult: 2
+  skill0Cooldown: 8
+  skill1Name: "\uBCF5\uC218 \uC0AC\uACA9"
+  skill1Mult: 1.3
+  skill1Cooldown: 12
+  skillUltName: "\uBC31\uC57C \uC870\uC900\uC120"
+  skillUltMult: 3.8
+  gaugePerAttack: 25
+  skill0EffectSprite: {fileID: 21300000, guid: 5d7625c13e3e4387ab30fc30c176a5fa, type: 3}
+  skill1EffectSprite: {fileID: 21300000, guid: 71f700b57de24d1a93053d5c968f0aae, type: 3}
+  skillUltEffectSprite: {fileID: 21300000, guid: 5b5758a7243a4dbd9bd088a4c1990e21, type: 3}

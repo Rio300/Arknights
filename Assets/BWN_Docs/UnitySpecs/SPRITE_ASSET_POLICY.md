@@ -1,6 +1,6 @@
 # Sprite Asset Policy
 
-Last updated: 2026-05-23
+Last updated: 2026-05-25
 
 ## Purpose
 
@@ -10,41 +10,60 @@ The goal is to make GPT-generated sprite sheets easier to slice, align, animate,
 
 ## Seoha Current Test Asset
 
-Current Seoha prototype sheets:
+Current Seoha prototype sheets are sniper-based.
+
+Current quality status:
+
+```text
+Prototype only.
+Do not treat the current Seoha Transparent folder as final production art.
+```
+
+Reason:
+
+- The current `Transparent/` Seoha sheets do not fully match each other in sprite style, face rendering, brightness, and color tone.
+- `idle`, `walk`, `hit`, and `die` appear to come from a different visual batch than `attack`, `s1`, `s2`, and `ultimate`.
+- The current white-background removal pass can damage bright face pixels, eye highlights, and pale skin areas.
+- The current sheets are acceptable for combat timing and Unity pipeline tests, but they should not be used as the final visual standard for Seoha, Irin, or Soa.
+
+Source sheets:
 
 ```text
 Assets/Art/Characters/Seoha/SpritePrototype/seoha_idle_4f.png
 Assets/Art/Characters/Seoha/SpritePrototype/seoha_walk_4f.png
 Assets/Art/Characters/Seoha/SpritePrototype/seoha_attack_4f.png
+Assets/Art/Characters/Seoha/SpritePrototype/seoha_hit_4f.png
 Assets/Art/Characters/Seoha/SpritePrototype/seoha_die_4f.png
+Assets/Art/Characters/Seoha/SpritePrototype/seoha_skill_s1_precision_snipe_4f.png
+Assets/Art/Characters/Seoha/SpritePrototype/seoha_skill_s2_linear_pierce_4f.png
+Assets/Art/Characters/Seoha/SpritePrototype/seoha_skill_ult_white_night_aimline_4f.png
 ```
 
-Measured image size:
+Transparent runtime copies:
+
+```text
+Assets/Art/Characters/Seoha/SpritePrototype/Transparent/
+```
+
+Measured Seoha prototype size:
 
 ```text
 1774 x 887 px
 4 horizontal frames
 Approx frame size: 443.5 x 887 px
-```
-
-This works for prototype validation, but the half-pixel frame width makes automated slicing and prompt consistency awkward.
-
-Current prototype calibration from Claude session 2:
-
-```text
-Camera OrthoSize: 5.5
-Screen world height: 11.0 units
-Target operator height: 1.92 world units
-Operator screen height ratio: 17.4%
-Current Seoha frame height: 887 px
 Current Seoha PPU: 462
 Current Seoha world height at scale 1: 887 / 462 = 1.92 units
 ```
 
-The current Seoha prototype should not be force-converted until chroma-key removal and visual scale are rechecked. New sprites should follow the standard below.
+The half-pixel frame width is not ideal for mass production, but it is accepted for the current prototype because the existing Seoha/Irin/Soa pipeline already supports auto-detected frame width and PPU calibration.
+
+Current required Unity step after new Seoha sheets are added:
+
+```text
+BWN > Prototype > Setup Character - Seoha
+```
 
 ## Why AI Sprite Sheets Jitter
-
 AI usually redraws each frame independently. Even when a prompt says "same position", feet and body center often move by a few pixels.
 
 Example:
@@ -87,6 +106,30 @@ Why:
 - 1024 px height leaves room for hair, coat, boots, and action poses.
 - A fixed foot anchor prevents animation jitter.
 
+### Frame Count Policy
+
+The old prototype assumed `4 horizontal frames` for every state. This remains acceptable for quick tests, but it is not yet locked for production.
+
+Open candidate for the next Seoha test:
+
+| State | Suggested Frames | Master Sheet If 512 x 1024 Per Frame | Runtime Sheet If 192 x 192 Per Frame |
+|---|---:|---:|---:|
+| Idle | 4 | 2048 x 1024 | 768 x 192 |
+| Walk | 6 | 3072 x 1024 | 1152 x 192 |
+| Attack | 5 | 2560 x 1024 | 960 x 192 |
+| Hit | 3 or 4 | 1536/2048 x 1024 | 576/768 x 192 |
+| Die | 5 or 6 | 2560/3072 x 1024 | 960/1152 x 192 |
+| Skill | 5 or 6 | 2560/3072 x 1024 | 960/1152 x 192 |
+
+Guideline:
+
+- Frame count may vary by animation state.
+- Frame size must stay fixed within one production standard.
+- Foot baseline, center X, character scale, and world height must remain consistent across all states.
+- Effects must still be separate assets, regardless of frame count.
+
+This is an open production question to revisit before generating the next Seoha replacement set.
+
 ### Chroma-Key Background Rule
 
 A green chroma-key background is acceptable for AI sprite generation, but it must be perfectly flat.
@@ -116,6 +159,36 @@ Why:
 - Ground ellipses can be mistaken for intentional art and may leave dirty pixels around the boots.
 
 If the generated sheet includes a shadow under the feet, treat it as a source draft, not a game-ready sprite sheet. Regenerate or remove the shadow before Unity import.
+
+### White Background Removal Warning
+
+The current white-background removal workflow is not production-safe for pale anime character sprites.
+
+Observed issue:
+
+```text
+Assets/Art/Characters/Seoha/SpritePrototype/Transparent/
+```
+
+The existing `Remove White Bg` tool removes or fades pixels based on high brightness. This can incorrectly affect:
+
+- pale skin
+- face highlights
+- eye whites
+- hair highlights
+- light anti-aliased edge pixels around the face
+
+Result:
+
+- The face can look broken, dirty, too dark, or partially erased after background removal.
+- Style and color differences become harder to judge because damaged alpha changes perceived brightness.
+
+Policy:
+
+- Do not use white-background removal as the final pipeline for operator sprites.
+- Prefer transparent PNG output or perfectly flat `#00ff00` chroma-key source art.
+- If white-background source art is used for drafting, approve the character art before cleanup, then use manual cleanup or a safer mask-based process.
+- A future cleanup tool should remove only the exact chroma-key range, not generic bright pixels.
 
 ### Unity Runtime Sprite Standard
 
@@ -295,6 +368,14 @@ character_die_4f.png
 character_skill_4f.png
 ```
 
+For production, replace `_4f` with the actual approved frame count when a state uses 5 or 6 frames:
+
+```text
+character_walk_6f.png
+character_attack_5f.png
+character_die_6f.png
+```
+
 Do not combine multiple states into one giant sheet during generation. State-specific sheets maintain better consistency.
 
 ## Prompt Template
@@ -403,7 +484,7 @@ Keep the body centered and the feet anchored to a consistent ground line.
 ### Attack
 
 ```text
-Create a non-looping 4-frame tactical pistol attack.
+Create a non-looping 4-frame tactical sniper rifle attack.
 Frame 1: ready stance.
 Frame 2: quick forward aiming motion, coat begins to flare.
 Frame 3: firing pose with clear weapon recoil, no muzzle flash.
@@ -486,6 +567,13 @@ Before producing many characters, confirm the final frame standard by testing:
 4. Check jitter against Claude's current auto-foot-pivot workaround.
 5. Confirm mobile camera readability.
 
+Additional open questions for the next review:
+
+1. Decide whether normal operators should stay 4-frame-only or move to state-based 4/5/6-frame sheets.
+2. Decide whether the next Seoha set should use `attack/s1/s2/ultimate` as the style reference or regenerate all states from a new approved reference.
+3. Replace or retire the current white-background removal workflow before approving new final Transparent sheets.
+4. Consider whether a future Spine-like part-based animation pipeline is desirable after the frame-by-frame prototype is validated.
+
 ## New Character Checklist
 
 For each new character:
@@ -501,3 +589,4 @@ For each new character:
 [ ] Set Unity custom pivot.
 [ ] Check animation clip in Play Mode.
 ```
+

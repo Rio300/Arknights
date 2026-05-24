@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4d2c2f01bac96e429e70cb168239935, type: 3}
+  m_Name: Irin
+  m_EditorClassIdentifier: Assembly-CSharp::Prototype.SpriteCombat.AgentData
+  id: Irin
+  displayName: "\uC774\uB9B0"
+  slotType: 2
+  cardColor: {r: 0.5, g: 0.68, b: 0.92, a: 1}
+  maxHp: 120
+  searchRange: 6
+  attackDamage: 30
+  attackCooldown: 1.5
+  attackHitDelay: 0.3
+  spriteDefaultFacingRight: 0
+  prefab: {fileID: 852687713849412403, guid: e9c5a595fb5c13b40ae08c5421c549a8, type: 3}
+  skill0Name: "응급 보호"
+  skill0Mult: 1.5
+  skill0Cooldown: 8
+  skill1Name: "동조 치유"
+  skill1Mult: 2.2
+  skill1Cooldown: 12
+  skillUltName: "공명 방벽"
+  skillUltMult: 2.0
+  gaugePerAttack: 25
